@@ -49,6 +49,9 @@ from memory_policy import (
     estimate_volume,
     require_memory,
 )
+from triangular_geometry import TriangularGeometry
+from triangular_layers import TriangularLayers
+from triangular_mapping import TriangularLinearMapping
 
 
 GEOMETRY_METRIC_KEYS = (
@@ -77,6 +80,21 @@ PLACEMENTS = (
     "Bit reversal",
     "3D helix",
 )
+
+GEOMETRIES = ("Rectangular", "Triangular")
+TRIANGULAR_CAPABILITIES = {
+    "placements": ("Linear",),
+    "planes": ("XY", "XZ"),
+    "views": ("Classic", "Heatmap", "Normalized heatmap"),
+    "backend": "CPU",
+    "fft": False,
+    "yz": False,
+    "local_metrics": False,
+    "random_baseline": False,
+    "scan": False,
+    "export_data": False,
+    "view_3d": False,
+}
 
 
 _volume_cache_keys = []
@@ -246,6 +264,36 @@ class GridConfig:
     placement: str = "Linear"
     start: int = 1
     placement_param: int = 7
+    geometry: str = "Rectangular"
+
+    def __post_init__(self):
+        if self.geometry not in GEOMETRIES:
+            raise ValueError(
+                f"Unsupported geometry: {self.geometry!r}; expected one of {GEOMETRIES}"
+            )
+        if self.geometry == "Triangular" and self.placement != "Linear":
+            raise ValueError("Triangular geometry supports only Linear placement")
+
+
+def grid_config_dict(config):
+    """Serialize an experiment configuration without losing geometry identity."""
+    if not isinstance(config, GridConfig):
+        raise TypeError("config must be a GridConfig")
+    return {
+        "x": config.x, "y": config.y, "z": config.z,
+        "mode": config.mode, "param": config.param,
+        "placement": config.placement, "start": config.start,
+        "placement_param": config.placement_param,
+        "geometry": config.geometry,
+    }
+
+
+def grid_config_from_dict(values):
+    """Load legacy configurations as Rectangular and validate new geometry."""
+    if not isinstance(values, dict):
+        raise TypeError("values must be a dictionary")
+    allowed = set(GridConfig.__dataclass_fields__)
+    return GridConfig(**{key: value for key, value in values.items() if key in allowed})
 
 
 def _spiral_plane_offsets(dim_x, dim_y):
@@ -511,6 +559,10 @@ def _validate_volume_request(config):
 
 def build_volume(config):
     """Return writable arrays isolated from the private cached volume."""
+    if config.geometry != "Rectangular":
+        raise ValueError(
+            "build_volume is rectangular-only; use projection for explicit geometry dispatch"
+        )
     _validate_volume_request(config)
     require_memory(_volume_operation_memory_estimate(config, public_copy=True))
     numbers, selected = _build_volume_internal(config)
@@ -603,6 +655,8 @@ def _build_volume_cached(config):
 
 def build_scalar_field(config):
     """Return a writable scalar field isolated from the private cache."""
+    if config.geometry != "Rectangular":
+        raise ValueError("build_scalar_field is rectangular-only")
     _validate_volume_request(config)
     require_memory(_scalar_operation_memory_estimate(config, public_copy=True))
     field = _build_scalar_field_internal(config)
@@ -657,7 +711,94 @@ def projection(config, plane="XY", depth=None, overlay=False):
     result, but no returned array shares memory with another projection or an
     internal cached buffer.
     """
+    if config.geometry == "Triangular":
+        return _triangular_projection(config, plane, depth, overlay)
     return _projection_data(config, plane, depth, overlay, isolate=True)
+
+
+def _triangular_projection(config, plane, depth, overlay):
+    """Adapt validated compact triangular results to the GUI projection contract."""
+    if config.placement != "Linear":
+        raise ValueError("Triangular geometry supports only Linear placement")
+    if plane not in TRIANGULAR_CAPABILITIES["planes"]:
+        raise ValueError(f"Triangular plane {plane!r} is not supported")
+    geometry = TriangularGeometry(config.x, config.y, config.z, config.start)
+    if geometry.total_capacity > get_config().max_volume:
+        raise ValueError(
+            f"Triangular domain {geometry.total_capacity:,} exceeds the "
+            f"{get_config().max_volume:,}-cell safety limit"
+        )
+    mapping = TriangularLinearMapping(geometry)
+    layers = TriangularLayers(mapping)
+    if plane == "XY":
+        depth_limit = geometry.z
+        depth = depth_limit - 1 if depth is None else max(
+            0, min(int(depth), depth_limit - 1)
+        )
+        classified = layers.classify_layer(depth, config.mode, config.param)
+        numbers = layers.to_canvas(classified.numbers[0], fill_value=0)
+        selected = layers.to_canvas(classified.selected[0], fill_value=False)
+        if overlay:
+            accumulated = layers.accumulate_xy(
+                config.mode, config.param, layer_stop=depth + 1,
+            )
+            hits = layers.to_canvas(accumulated.hits, fill_value=0).values
+            frequencies = layers.to_canvas(
+                accumulated.frequencies, fill_value=0.0
+            ).values
+            total_selected = accumulated.total_selected
+            global_density = accumulated.global_density
+        else:
+            hits = selected.values.astype(np.int64)
+            frequencies = selected.values.astype(np.float64)
+            total_selected = int(classified.selected.sum())
+            global_density = total_selected / geometry.layer_capacity
+        data = {
+            "numbers": numbers.values,
+            "selected": selected.values,
+            "hits": hits,
+            "frequencies": frequencies,
+            "valid_mask": numbers.valid_mask,
+            "visible_depth": depth + 1 if overlay else 1,
+            "total_selected": total_selected,
+            "global_density": global_density,
+        }
+        if classified.scalar_values is not None:
+            data["mode_values"] = layers.to_canvas(
+                classified.scalar_values[0], fill_value=0.0
+            ).values
+    else:
+        if overlay:
+            raise ValueError("Triangular XZ is a fixed-row section, not an accumulation")
+        depth_limit = geometry.y
+        depth = depth_limit - 1 if depth is None else max(
+            0, min(int(depth), depth_limit - 1)
+        )
+        section = layers.xz_section(depth, config.mode, config.param)
+        data = {
+            "numbers": section.numbers,
+            "selected": section.selected,
+            "hits": section.selected.astype(np.int64),
+            "valid_mask": section.valid_mask,
+            "visible_depth": 1,
+            "total_selected": section.total_selected,
+            "logical_row": depth,
+            "columns": section.columns,
+            "u2": section.u2,
+        }
+        if section.scalar_values is not None:
+            data["mode_values"] = section.scalar_values
+    data.update(
+        geometry="Triangular",
+        layer_capacity=geometry.layer_capacity,
+        total_capacity=geometry.total_capacity,
+        integer_interval=geometry.integer_interval,
+        proj_x=data["numbers"].shape[1],
+        proj_y=data["numbers"].shape[0],
+        depth=depth,
+        depth_limit=depth_limit,
+    )
+    return data
 
 
 def _projection_internal(config, plane="XY", depth=None, overlay=False):
@@ -717,7 +858,12 @@ def analysis_values(data, view, overlay):
         if overlay and scalar_field is None:
             values = source
         else:
-            low, high = float(source.min()), float(source.max())
+            mask = np.asarray(data.get("valid_mask", np.ones(source.shape, dtype=bool))).ravel()
+            valid_source = source[mask]
+            low, high = (
+                (float(valid_source.min()), float(valid_source.max()))
+                if valid_source.size else (0.0, 1.0)
+            )
             values = (source - low) / max(1.0, high - low)
     elif view == "Heatmap":
         values = (
@@ -748,6 +894,8 @@ def _base_and_step(data, plane, config):
 
 
 def overlay_metrics(config, plane="XY", depth=None, random_trials=None):
+    if config.geometry != "Rectangular":
+        raise ValueError("Random and coprime overlay metrics are not validated for Triangular geometry")
     if config.placement != "Linear":
         raise ValueError("Protocol metrics require Linear placement")
     app_config = get_config()
@@ -818,6 +966,8 @@ def current_overlay_metrics(config, data, plane):
 
 def placement_geometry_metrics(config, plane="XY", depth=None, overlay=True):
     """Placement-neutral metrics for comparing geometric embeddings."""
+    if config.geometry != "Rectangular":
+        raise ValueError("Placement comparison is not supported for Triangular geometry")
     require_memory(_overlay_operation_memory_estimate(
         config, plane, placement=config.placement,
     ))

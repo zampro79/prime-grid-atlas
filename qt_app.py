@@ -50,6 +50,7 @@ from PySide6.QtWidgets import (
 )
 
 from atlas_engine import (
+    GEOMETRIES,
     GridConfig,
     PLACEMENTS,
     analysis_values,
@@ -88,6 +89,7 @@ from memory_policy import (
 )
 from mode_catalog import MODE_GROUPS, PRIME_MODES
 from grid_model import spherical_shell_positions
+from triangular_geometry import TriangularGeometry
 from provenance import (
     ExportConsistencyGuard,
     collect_environment,
@@ -126,6 +128,7 @@ def _grid_configuration(config, plane, depth, overlay, view=None, *, metric_conf
             "placement": config.placement,
             "placement_parameter": config.placement_param,
             "start": config.start,
+            "geometry": config.geometry,
         },
         "projection": {"plane": plane, "depth": depth, "overlay": bool(overlay)},
         "metrics": config_dict() if metric_config is None else dict(metric_config),
@@ -227,6 +230,7 @@ def colorize(
     overlay=False,
     hits=None,
     visible_depth=1,
+    valid_mask=None,
 ):
     values = np.asarray(values, dtype=float)
     if view == "Classic":
@@ -262,8 +266,13 @@ def colorize(
         rgb = np.full((mask.size, 3), 255, dtype=np.uint8)
         rgb[mask] = (230, 42, 48)
         return rgb
-    low = float(np.nanmin(values)) if values.size else 0.0
-    high = float(np.nanmax(values)) if values.size else 1.0
+    valid = (
+        np.ones(values.shape, dtype=bool)
+        if valid_mask is None else np.asarray(valid_mask, dtype=bool).ravel()
+    )
+    scale_values = values[valid & np.isfinite(values)]
+    low = float(np.min(scale_values)) if scale_values.size else 0.0
+    high = float(np.max(scale_values)) if scale_values.size else 1.0
     ratio = np.clip((values - low) / max(1e-15, high - low), 0.0, 1.0)
     rgb = np.zeros((values.size, 3), dtype=np.uint8)
     first = ratio < 0.5
@@ -307,17 +316,26 @@ class ImageView(QGraphicsView):
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
         self.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+        self.setMouseTracking(True)
+        self.viewport().setMouseTracking(True)
         self.numbers = None
+        self.valid_mask = None
+        self.cell_details = None
         self._image_shape = None
         self.show_numbers = True
         self.show_grid = True
         self._grid_item = None
         self._text_items = []
 
-    def set_image(self, image, numbers):
+    def set_image(self, image, numbers, valid_mask=None, cell_details=None):
         pixmap = QPixmap.fromImage(image)
         self._item.setPixmap(pixmap)
         self.numbers = np.asarray(numbers)
+        self.valid_mask = (
+            np.ones(self.numbers.shape, dtype=bool)
+            if valid_mask is None else np.asarray(valid_mask, dtype=bool)
+        )
+        self.cell_details = cell_details
         self._scene.setSceneRect(QRectF(0, 0, pixmap.width(), pixmap.height()))
         self._rebuild_overlays()
         shape = (pixmap.width(), pixmap.height())
@@ -365,6 +383,8 @@ class ImageView(QGraphicsView):
             font.setPixelSize(12)
             for y in range(rows):
                 for x in range(cols):
+                    if not self.valid_mask[y, x]:
+                        continue
                     item = QGraphicsSimpleTextItem(str(int(self.numbers[y, x])))
                     item.setFont(font)
                     item.setBrush(QColor(18, 18, 18))
@@ -386,6 +406,8 @@ class ImageView(QGraphicsView):
     def set_error(self, message):
         self._item.setPixmap(QPixmap())
         self.numbers = None
+        self.valid_mask = None
+        self.cell_details = None
         self._scene.clear()
         self._item = QGraphicsPixmapItem()
         self._scene.addItem(self._item)
@@ -404,6 +426,24 @@ class ImageView(QGraphicsView):
         current = self.transform().m11()
         if 0.05 <= current * factor <= 100:
             self.scale(factor, factor)
+
+    def cell_detail_at(self, row, column):
+        if (
+            self.numbers is None or self.valid_mask is None
+            or not (0 <= row < self.numbers.shape[0])
+            or not (0 <= column < self.numbers.shape[1])
+            or not self.valid_mask[row, column]
+        ):
+            return None
+        if self.cell_details is not None:
+            return self.cell_details[row][column]
+        return f"row {row} | column {column} | integer {int(self.numbers[row, column])}"
+
+    def mouseMoveEvent(self, event):
+        point = self.mapToScene(event.position().toPoint())
+        detail = self.cell_detail_at(int(point.y()), int(point.x()))
+        self.viewport().setToolTip(detail or "")
+        super().mouseMoveEvent(event)
 
     def reset_zoom(self):
         self.fitInView(self._scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
@@ -1516,20 +1556,29 @@ class MainWindow(QMainWindow):
 
         dimensions = QGroupBox("Dimensions")
         grid = QGridLayout(dimensions)
+        self.geometry = QComboBox()
+        self.geometry.addItems(GEOMETRIES)
+        grid.addWidget(QLabel("Geometry"), 0, 0)
+        grid.addWidget(self.geometry, 0, 1, 1, 2)
         self.x_spin = self.spin(10, 1, 9999)
         self.y_spin = self.spin(10, 1, 9999)
         self.z_spin = self.spin(10, 1, 9999)
         for col, (label, widget) in enumerate(
             (("X", self.x_spin), ("Y", self.y_spin), ("Z", self.z_spin))
         ):
-            grid.addWidget(QLabel(label), 0, col * 2)
-            grid.addWidget(widget, 0, col * 2 + 1)
+            dimension_label = QLabel(label)
+            setattr(self, f"{label.lower()}_label", dimension_label)
+            grid.addWidget(dimension_label, 1, col * 2)
+            grid.addWidget(widget, 1, col * 2 + 1)
+        self.capacity_label = QLabel()
+        self.capacity_label.setWordWrap(True)
+        grid.addWidget(self.capacity_label, 2, 0, 1, 6)
         self.lock_ratio = QCheckBox("Lock aspect ratio")
         self.lock_ratio.toggled.connect(self.lock_ratio_changed)
-        grid.addWidget(self.lock_ratio, 1, 0, 1, 3)
+        grid.addWidget(self.lock_ratio, 3, 0, 1, 3)
         draw = QPushButton("Draw")
         draw.clicked.connect(self.render)
-        grid.addWidget(draw, 1, 3, 1, 3)
+        grid.addWidget(draw, 3, 3, 1, 3)
         side.addWidget(dimensions)
 
         presets = QGroupBox("Quick presets")
@@ -1680,10 +1729,12 @@ class MainWindow(QMainWindow):
         self.z_spin.valueChanged.connect(lambda: self.dimension_changed("z"))
         for widget in (self.start_spin, self.param, self.placement_param):
             widget.valueChanged.connect(self.schedule_render)
+        self.start_spin.valueChanged.connect(self.update_capacity_label)
         self.mode_family.currentTextChanged.connect(self.mode_family_changed)
         self.mode.currentTextChanged.connect(self.mode_changed)
         self.placement.currentTextChanged.connect(self.placement_changed)
         self.view_mode.currentTextChanged.connect(self.schedule_render)
+        self.view_mode.currentTextChanged.connect(self.view_changed)
         self.overlay.toggled.connect(self.schedule_render)
         self.level.valueChanged.connect(self.schedule_render)
         self.level.valueChanged.connect(
@@ -1694,8 +1745,10 @@ class MainWindow(QMainWindow):
         self.show_numbers.toggled.connect(self.overlay_options_changed)
         self.show_grid.toggled.connect(self.overlay_options_changed)
         self.plane.currentTextChanged.connect(self.plane_changed)
+        self.geometry.currentTextChanged.connect(self.geometry_changed)
         self.image_view.level_delta.connect(self.adjust_level)
         self.mode_changed(self.mode.currentText())
+        self.update_capacity_label()
 
         self.config_tab = ConfigurationTab(self)
         self.config_tab.applied.connect(self.apply_app_config)
@@ -1718,7 +1771,75 @@ class MainWindow(QMainWindow):
             self.placement.currentText(),
             self.start_spin.value(),
             self.placement_param.value(),
+            self.geometry.currentText(),
         )
+
+    def update_capacity_label(self):
+        if self.geometry.currentText() == "Triangular":
+            geometry = TriangularGeometry(
+                self.x_spin.value(), self.y_spin.value(), self.z_spin.value(),
+                self.start_spin.value(),
+            )
+            first, last = geometry.integer_interval
+            self.capacity_label.setText(
+                f"Valid cells: {geometry.layer_capacity:,} per layer; "
+                f"{geometry.total_capacity:,} total; integers [{first}, {last}]"
+            )
+        else:
+            total = self.x_spin.value() * self.y_spin.value() * self.z_spin.value()
+            self.capacity_label.setText(f"Rectangular cells: {total:,} total")
+
+    def geometry_changed(self, geometry):
+        if geometry == "Triangular" and self.placement.currentText() != "Linear":
+            QMessageBox.information(
+                self, "Linear placement required",
+                "Triangular geometry supports only Linear. Select Linear explicitly, then choose Triangular again.",
+            )
+            self.geometry.setCurrentText("Rectangular")
+            return
+        if geometry == "Triangular" and self.backend.currentText() == "GPU":
+            QMessageBox.information(
+                self, "CPU backend required",
+                "Triangular geometry is CPU-only. Select CPU or Auto, then choose Triangular again.",
+            )
+            self.geometry.setCurrentText("Rectangular")
+            return
+        self.current_data = None
+        self.current_image = None
+        clear_volume_cache()
+        triangular = geometry == "Triangular"
+        current_plane = self.plane.currentText()
+        self.placement.blockSignals(True)
+        self.plane.blockSignals(True)
+        self.view_mode.blockSignals(True)
+        try:
+            self.placement.clear()
+            self.placement.addItems(("Linear",) if triangular else PLACEMENTS)
+            self.plane.clear()
+            self.plane.addItems(("XY", "XZ") if triangular else ("XY", "XZ", "YZ"))
+            if current_plane in [self.plane.itemText(i) for i in range(self.plane.count())]:
+                self.plane.setCurrentText(current_plane)
+            if triangular and self.view_mode.currentText() not in (
+                "Classic", "Heatmap", "Normalized heatmap"
+            ):
+                self.view_mode.setCurrentText("Classic")
+        finally:
+            self.placement.blockSignals(False)
+            self.plane.blockSignals(False)
+            self.view_mode.blockSignals(False)
+        self.x_label.setText("X (base cells)" if triangular else "X (width)")
+        self.y_label.setText("Y (height rows)" if triangular else "Y (height)")
+        self.z_label.setText("Z (layers)")
+        self.selected_only_3d.setEnabled(not triangular)
+        self.geometry_3d.setEnabled(not triangular)
+        self.backend_label.setText(
+            "Triangular: CPU backend (CUDA unavailable)" if triangular
+            else configure_backend(self.backend.currentText())
+        )
+        if triangular and self.scan_tab is not None and self.scan_tab.thread and self.scan_tab.thread.isRunning():
+            self.scan_tab.worker.cancel()
+        self.update_capacity_label()
+        self.plane_changed()
 
     def geometry_3d_changed(self, geometry):
         spherical = geometry != "Cartesian grid"
@@ -1757,6 +1878,19 @@ class MainWindow(QMainWindow):
         )
         self.param.setEnabled(uses_parameter)
         self.parameter_label.setText("Parameter")
+        self.schedule_render()
+
+    def view_changed(self, view):
+        if (
+            self.geometry.currentText() == "Triangular"
+            and view not in ("Classic", "Heatmap", "Normalized heatmap")
+        ):
+            self.view_mode.blockSignals(True)
+            self.view_mode.setCurrentText("Classic")
+            self.view_mode.blockSignals(False)
+            self.statusBar().showMessage(
+                f"{view} is not validated for Triangular geometry; using Classic"
+            )
         self.schedule_render()
 
     def mode_family_changed(self, family):
@@ -1829,6 +1963,7 @@ class MainWindow(QMainWindow):
                 self.y_spin.value(),
                 self.z_spin.value(),
             )
+        self.update_capacity_label()
         self.plane_changed()
 
     def adjust_level(self, delta):
@@ -1846,9 +1981,24 @@ class MainWindow(QMainWindow):
         self.level.setMaximum(maximum)
         self.level.setValue(min(self.level.value(), maximum))
         self.level_value.setText(f"{self.level.value() + 1}/{maximum + 1}")
+        if cfg.geometry == "Triangular":
+            self.overlay.setEnabled(self.plane.currentText() == "XY")
+            if self.plane.currentText() == "XZ":
+                self.overlay.setChecked(False)
+        else:
+            self.overlay.setEnabled(True)
         self.schedule_render()
 
     def backend_changed(self, *args):
+        if self.geometry.currentText() == "Triangular":
+            if self.backend.currentText() == "GPU":
+                self.backend.blockSignals(True)
+                self.backend.setCurrentText("CPU")
+                self.backend.blockSignals(False)
+            self.backend_label.setText("Triangular: CPU backend (CUDA unavailable)")
+            clear_volume_cache()
+            self.schedule_render()
+            return
         self.backend_label.setText(configure_backend(self.backend.currentText()))
         clear_volume_cache()
         self.schedule_render()
@@ -1901,21 +2051,28 @@ class MainWindow(QMainWindow):
         experiment_started_at = utc_now()
         try:
             cfg = self.config()
-            total = cfg.x * cfg.y * cfg.z
+            total = (
+                TriangularGeometry(cfg.x, cfg.y, cfg.z, cfg.start).total_capacity
+                if cfg.geometry == "Triangular" else cfg.x * cfg.y * cfg.z
+            )
             maximum = get_config().max_volume
             if total > maximum:
                 raise ValueError(
                     f"Volume {total:,} exceeds the {maximum:,}-cell safety limit"
                 )
-            require_memory(_render_operation_memory_estimate(
-                cfg, self.plane.currentText(), self.view_mode.currentText(),
-                self.overlay.isChecked(),
-            ))
+            if cfg.geometry == "Rectangular":
+                require_memory(_render_operation_memory_estimate(
+                    cfg, self.plane.currentText(), self.view_mode.currentText(),
+                    self.overlay.isChecked(),
+                ))
             data = projection(
                 cfg,
                 self.plane.currentText(),
                 self.level.value(),
                 self.overlay.isChecked(),
+            )
+            valid_mask = np.asarray(
+                data.get("valid_mask", np.ones((data["proj_y"], data["proj_x"]), dtype=bool))
             )
             view_name = self.view_mode.currentText()
             fft_metrics = None
@@ -1947,7 +2104,7 @@ class MainWindow(QMainWindow):
                 cfg.mode in ("Divisor count τ(n)", "GCD with N")
                 and view_name == "Classic"
             ):
-                rgb = colorize(values, "Heatmap").reshape(
+                rgb = colorize(values, "Heatmap", valid_mask=valid_mask).reshape(
                     data["proj_y"], data["proj_x"], 3
                 )
             else:
@@ -1962,7 +2119,9 @@ class MainWindow(QMainWindow):
                     overlay=self.overlay.isChecked(),
                     hits=np.asarray(data["hits"]).ravel(),
                     visible_depth=data["visible_depth"],
+                    valid_mask=valid_mask,
                 ).reshape(data["proj_y"], data["proj_x"], 3)
+            rgb[~valid_mask] = (190, 190, 190)
             image = QImage(
                 rgb.data,
                 data["proj_x"],
@@ -1973,10 +2132,13 @@ class MainWindow(QMainWindow):
             is_fft = view_name == "FFT 2D"
             quick = None
             metric_text = ""
+            if cfg.geometry == "Triangular":
+                metric_text = f" | density {data.get('global_density', data['total_selected'] / max(1, data['valid_mask'].sum())):.4f}"
             if (
                 cfg.mode == "Primes"
                 and self.overlay.isChecked()
                 and cfg.placement == "Linear"
+                and cfg.geometry == "Rectangular"
             ):
                 quick = current_overlay_metrics(cfg, data, self.plane.currentText())
                 metric_text = (
@@ -1992,8 +2154,11 @@ class MainWindow(QMainWindow):
                     f" | H {fft_metrics['fft_spectral_entropy']:.4f}"
                 )
             status_text = (
-                f"{cfg.x}×{cfg.y}×{cfg.z} | {self.plane.currentText()} level {data['depth'] + 1}/{data['depth_limit']} | "
-                f"selected {int(data['selected_3d'].sum()):,} | {backend_summary()}{metric_text}"
+                f"{cfg.x}×{cfg.y}×{cfg.z} | {self.plane.currentText()} "
+                f"{'logical row' if cfg.geometry == 'Triangular' and self.plane.currentText() == 'XZ' else 'level'} "
+                f"{data['depth'] + 1}/{data['depth_limit']} | "
+                f"selected {int(data['total_selected'] if 'total_selected' in data else np.asarray(data['selected_3d']).sum()):,} | "
+                f"{'CPU (triangular)' if cfg.geometry == 'Triangular' else backend_summary()}{metric_text}"
             )
             render_provenance = {
                 "started_at": experiment_started_at,
@@ -2017,8 +2182,30 @@ class MainWindow(QMainWindow):
                 self.show_numbers.isChecked() and not is_fft,
                 self.show_grid.isChecked() and not is_fft,
             )
+            cell_details = None
+            if cfg.geometry == "Triangular":
+                cell_details = [[None] * data["proj_x"] for _ in range(data["proj_y"])]
+                for row, column in zip(*np.nonzero(valid_mask)):
+                    if self.plane.currentText() == "XY":
+                        width = int(valid_mask[row].sum())
+                        local_column = int(np.count_nonzero(valid_mask[row, :column]))
+                        u2 = 2 * local_column - width + 1
+                        layer = data["depth"]
+                    else:
+                        local_column = int(data["columns"][column])
+                        u2 = int(data["u2"][column])
+                        layer = row
+                    cell_details[row][column] = (
+                        f"row {data.get('logical_row', row)} | local column {local_column} | "
+                        f"u2 {u2} | layer {layer} | integer {int(data['numbers'][row, column])} | "
+                        f"selected {bool(data['selected'][row, column])} | hits {int(data['hits'][row, column])} | "
+                        f"frequency {float(data['hits'][row, column]) / max(1, data['visible_depth']):.6f}"
+                    )
             self.image_view.set_image(
-                image, np.flipud(spectrum) if is_fft else np.asarray(data["numbers"])
+                image,
+                np.flipud(spectrum) if is_fft else np.asarray(data["numbers"]),
+                np.flipud(valid_mask) if is_fft else valid_mask,
+                cell_details,
             )
             self.current_image = image
             self.current_data = data
@@ -2075,6 +2262,9 @@ class MainWindow(QMainWindow):
                 )
 
     def show_fft(self):
+        if self.geometry.currentText() == "Triangular":
+            QMessageBox.information(self, "Unsupported", "FFT is not validated for Triangular geometry.")
+            return
         self.view_mode.setCurrentText("FFT 2D")
         self.schedule_render()
 
@@ -2108,6 +2298,9 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.analysis_tab)
 
     def save_fft(self):
+        if self.geometry.currentText() == "Triangular":
+            QMessageBox.information(self, "Unsupported", "FFT export is disabled for Triangular geometry.")
+            return
         if self.current_data is None:
             return
         path, _ = QFileDialog.getSaveFileName(
@@ -2172,6 +2365,9 @@ class MainWindow(QMainWindow):
             )
 
     def show_3d(self):
+        if getattr(self.config(), "geometry", "Rectangular") == "Triangular":
+            QMessageBox.information(self, "Deferred", "Triangular 3D rendering is deferred.")
+            return
         try:
             if self.current_data is None:
                 return
@@ -2450,12 +2646,18 @@ class MainWindow(QMainWindow):
             self.gl_view.setCameraPosition(distance=self._gl_distance)
 
     def open_scan(self):
+        if self.geometry.currentText() == "Triangular":
+            QMessageBox.information(self, "Unsupported", "Parametric scans are disabled for Triangular geometry.")
+            return
         if self.scan_tab is None:
             self.scan_tab = ModuleScanTab(self)
             self.tabs.addTab(self.scan_tab, "Module scan")
         self.tabs.setCurrentWidget(self.scan_tab)
 
     def open_placement_comparison(self):
+        if self.geometry.currentText() == "Triangular":
+            QMessageBox.information(self, "Unsupported", "Placement comparison is disabled for Triangular geometry.")
+            return
         if self.comparison_tab is None:
             self.comparison_tab = PlacementComparisonTab(self)
             self.tabs.addTab(self.comparison_tab, "Placement comparison")
