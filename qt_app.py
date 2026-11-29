@@ -116,6 +116,8 @@ PROVENANCE_SOURCE_FILES = (
     "metrics.py",
     "number_theory.py",
     "memory_policy.py",
+    "compact_metrics.py",
+    "triangular_metrics.py",
 )
 
 
@@ -1692,6 +1694,16 @@ class MainWindow(QMainWindow):
         self.placement_help = QLabel("Scientific reference embedding")
         self.placement_help.setWordWrap(True)
         form.addRow(self.placement_help)
+        self.scientific_metrics_label = QLabel()
+        self.scientific_metrics_label.setWordWrap(True)
+        form.addRow(self.scientific_metrics_label)
+        self.metric_row = self.spin(0, 0, 0)
+        self.metric_row.valueChanged.connect(self.update_metric_row)
+        form.addRow("Metric row (logical)", self.metric_row)
+        self.metric_row_label = QLabel()
+        self.metric_row_label.setWordWrap(True)
+        form.addRow(self.metric_row_label)
+        self.metric_row.setEnabled(False)
         side.addWidget(analysis)
 
         view = QGroupBox("View")
@@ -1878,6 +1890,18 @@ class MainWindow(QMainWindow):
             total = self.x_spin.value() * self.y_spin.value() * self.z_spin.value()
             self.capacity_label.setText(f"Rectangular cells: {total:,} total")
 
+    def update_metric_row(self, *_args):
+        metrics = (self.current_data or {}).get("scientific_metrics")
+        self.metric_row.setEnabled(metrics is not None)
+        if metrics is None:
+            self.metric_row_label.clear()
+            return
+        row = min(self.metric_row.value(), len(metrics["row_counts"]) - 1)
+        self.metric_row_label.setText(
+            f"Logical row {row}: occurrences {metrics['row_counts'][row]} | "
+            f"occurrence density {metrics['row_densities'][row]:.6f}"
+        )
+
     def geometry_changed(self, geometry):
         if geometry == "Triangular" and self.x_spin.value() % 2 == 0:
             self.geometry.blockSignals(True)
@@ -1906,6 +1930,8 @@ class MainWindow(QMainWindow):
             return
         self.current_data = None
         self.current_image = None
+        self.scientific_metrics_label.clear()
+        self.update_metric_row()
         clear_volume_cache()
         triangular = geometry == "Triangular"
         current_plane = self.plane.currentText()
@@ -2041,6 +2067,8 @@ class MainWindow(QMainWindow):
             self.current_data = None
             self.current_image = None
             self._render_provenance = None
+            self.scientific_metrics_label.clear()
+            self.update_metric_row()
             self.image_view.set_error("")
             self._configuration_invalid = True
             self.capacity_label.setText("Invalid triangular X: an odd value is required")
@@ -2349,6 +2377,26 @@ class MainWindow(QMainWindow):
             )
             self.current_image = image
             self.current_data = data
+            scientific = data.get("scientific_metrics")
+            if scientific is not None:
+                self.scientific_metrics_label.setText(
+                    f"XY Boolean hits — {scientific['layer_count']} layer(s)\n"
+                    f"Occurrences {scientific['total_selected']} | active {scientific['active_positions']} | "
+                    f"inactive {scientific['inactive_positions']}\n"
+                    f"Occurrence density {scientific['global_density']:.6f} | "
+                    f"active density {scientific['alive_density']:.6f}\n"
+                    f"Hit histogram entropy {scientific['global_entropy']:.6f} bits\n"
+                    f"Coprime active {scientific['coprime_alive_count']}/{scientific['coprime_count']} "
+                    f"({scientific['coprime_alive_ratio']:.6f})\n"
+                    f"Noncoprime active {scientific['noncoprime_alive_count']}/{scientific['noncoprime_count']} "
+                    f"({scientific['noncoprime_alive_ratio']:.6f})\n"
+                    f"Step N={scientific['step']} | phi(N)/N={scientific['phi_ratio']:.6f} | "
+                    f"omega(N)={scientific['omega']} | tau(N)={scientific['tau']}"
+                )
+            else:
+                self.scientific_metrics_label.clear()
+            self.metric_row.setMaximum(cfg.y - 1 if scientific is not None else 0)
+            self.update_metric_row()
             self._render_provenance = render_provenance
             self.backend_label.setText(backend_text)
             self.statusBar().showMessage(status_text)

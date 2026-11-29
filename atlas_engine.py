@@ -52,6 +52,7 @@ from memory_policy import (
 from triangular_geometry import TriangularGeometry
 from triangular_layers import TriangularLayers
 from triangular_mapping import TriangularLinearMapping
+from triangular_metrics import triangular_metrics, SCIENTIFIC_CAPABILITIES
 
 
 GEOMETRY_METRIC_KEYS = (
@@ -83,6 +84,7 @@ PLACEMENTS = (
 
 GEOMETRIES = ("Rectangular", "Triangular")
 TRIANGULAR_CAPABILITIES = {
+    "scientific_metrics": SCIENTIFIC_CAPABILITIES,
     "placements": ("Linear",),
     "planes": ("XY", "XZ"),
     "views": ("Classic", "Heatmap", "Normalized heatmap"),
@@ -728,7 +730,7 @@ def _triangular_projection(config, plane, depth, overlay):
     require_memory(MemoryEstimate(
         "triangular application projection and rendering",
         persistent=geometry.x * max(geometry.y, geometry.z) * 128,
-        temporary=geometry.layer_capacity * 64 + geometry.z * 8,
+        temporary=geometry.layer_capacity * 192 + geometry.z * 16,
         components={"canvas and rendering copies": geometry.x * max(geometry.y, geometry.z) * 128},
     ))
     if geometry.total_capacity > get_config().max_volume:
@@ -756,11 +758,13 @@ def _triangular_projection(config, plane, depth, overlay):
             ).values
             total_selected = accumulated.total_selected
             global_density = accumulated.global_density
+            compact_hits = accumulated.hits
         else:
             hits = selected.values.astype(np.int64)
             frequencies = selected.values.astype(np.float64)
             total_selected = int(classified.selected.sum())
             global_density = total_selected / geometry.layer_capacity
+            compact_hits = classified.selected[0].astype(np.int64)
         data = {
             "numbers": numbers.values,
             "selected": selected.values,
@@ -770,6 +774,12 @@ def _triangular_projection(config, plane, depth, overlay):
             "visible_depth": depth + 1 if overlay else 1,
             "total_selected": total_selected,
             "global_density": global_density,
+            "scientific_metrics": triangular_metrics(
+                geometry, compact_hits,
+                layer_start=0 if overlay else depth,
+                layer_count=depth + 1 if overlay else 1,
+                mode=config.mode, parameter=config.param,
+            ),
         }
         if classified.scalar_values is not None:
             data["mode_values"] = layers.to_canvas(
