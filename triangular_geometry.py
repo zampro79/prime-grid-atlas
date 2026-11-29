@@ -15,7 +15,7 @@ from typing import Iterator
 INT64_MIN = -(1 << 63)
 INT64_MAX = (1 << 63) - 1
 GEOMETRY_SCHEMA = "pga.triangular-geometry/1"
-DISCRETIZATION = "nearest_half_up/1"
+DISCRETIZATION = "odd_half_width_nearest_half_up/2"
 COORDINATE_CONVENTION = "u2_centered/1"
 
 
@@ -42,13 +42,15 @@ def _positive_dimension(value, name: str) -> int:
 def triangular_row_width(x, y, row) -> int:
     """Return the exact nearest/half-up width of one triangular row."""
     x = _positive_dimension(x, "x")
+    if x % 2 == 0:
+        raise ValueError("Triangular X must be odd")
     y = _positive_dimension(y, "y")
     row = _integer(row, "row")
     if not 0 <= row < y:
         raise IndexError(f"row {row} is outside [0, {y})")
     if y == 1:
         return x
-    return 1 + (2 * row * (x - 1) + y - 1) // (2 * (y - 1))
+    return 2 * ((2 * row * ((x - 1) // 2) + y - 1) // (2 * (y - 1))) + 1
 
 
 @dataclass(frozen=True, slots=True)

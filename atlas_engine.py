@@ -273,6 +273,8 @@ class GridConfig:
             )
         if self.geometry == "Triangular" and self.placement != "Linear":
             raise ValueError("Triangular geometry supports only Linear placement")
+        if self.geometry == "Triangular":
+            TriangularGeometry(self.x, self.y, self.z, self.start)
 
 
 def grid_config_dict(config):
@@ -723,6 +725,12 @@ def _triangular_projection(config, plane, depth, overlay):
     if plane not in TRIANGULAR_CAPABILITIES["planes"]:
         raise ValueError(f"Triangular plane {plane!r} is not supported")
     geometry = TriangularGeometry(config.x, config.y, config.z, config.start)
+    require_memory(MemoryEstimate(
+        "triangular application projection and rendering",
+        persistent=geometry.x * max(geometry.y, geometry.z) * 128,
+        temporary=geometry.layer_capacity * 64 + geometry.z * 8,
+        components={"canvas and rendering copies": geometry.x * max(geometry.y, geometry.z) * 128},
+    ))
     if geometry.total_capacity > get_config().max_volume:
         raise ValueError(
             f"Triangular domain {geometry.total_capacity:,} exceeds the "

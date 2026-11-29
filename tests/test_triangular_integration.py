@@ -44,7 +44,7 @@ class TriangularApplicationEngineTests(unittest.TestCase):
             GridConfig(geometry="Hexagonal")
         with self.assertRaisesRegex(ValueError, "only Linear"):
             GridConfig(placement="Seeded random", geometry="Triangular")
-        triangular = GridConfig(geometry="Triangular")
+        triangular = GridConfig(x=9, geometry="Triangular")
         with self.assertRaisesRegex(ValueError, "rectangular-only"):
             build_volume(triangular)
         with self.assertRaisesRegex(ValueError, "not validated"):
@@ -53,16 +53,16 @@ class TriangularApplicationEngineTests(unittest.TestCase):
             placement_geometry_metrics(triangular)
 
     def test_xy_dispatch_all_modes_masks_accumulation_and_frequencies(self):
-        geometry = TriangularGeometry(4, 7, 3, 11)
+        geometry = TriangularGeometry(5, 7, 3, 11)
         for mode in SUPPORTED_ARITHMETIC_MODES:
             with self.subTest(mode=mode):
                 config = GridConfig(
-                    4, 7, 3, mode, 6, "Linear", 11, 7, "Triangular"
+                    5, 7, 3, mode, 6, "Linear", 11, 7, "Triangular"
                 )
                 layer = projection(config, "XY", 1, False)
                 accumulation = projection(config, "XY", 2, True)
                 self.assertEqual(layer["geometry"], "Triangular")
-                self.assertEqual(layer["numbers"].shape, (7, 7))
+                self.assertEqual(layer["numbers"].shape, (7, 5))
                 self.assertEqual(int(layer["valid_mask"].sum()), geometry.layer_capacity)
                 self.assertTrue(np.all(layer["numbers"][~layer["valid_mask"]] == 0))
                 self.assertTrue(np.all(accumulation["hits"] >= 0))
@@ -74,7 +74,7 @@ class TriangularApplicationEngineTests(unittest.TestCase):
                 )
 
     def test_xz_fixed_row_degenerate_domains_and_unsupported_yz(self):
-        for x, y in ((1, 1), (1, 5), (7, 1), (3, 8), (8, 3)):
+        for x, y in ((1, 1), (1, 5), (7, 1), (3, 8), (9, 3)):
             config = GridConfig(x, y, 4, start=-3, geometry="Triangular")
             data = projection(config, "XZ", y // 2, False)
             self.assertEqual(data["logical_row"], y // 2)
@@ -85,9 +85,9 @@ class TriangularApplicationEngineTests(unittest.TestCase):
                 TriangularGeometry(x, y, 4, -3).layer_capacity,
             )
         with self.assertRaisesRegex(ValueError, "not supported"):
-            projection(GridConfig(geometry="Triangular"), "YZ")
+            projection(GridConfig(x=9, geometry="Triangular"), "YZ")
         with self.assertRaisesRegex(ValueError, "fixed-row"):
-            projection(GridConfig(geometry="Triangular"), "XZ", overlay=True)
+            projection(GridConfig(x=9, geometry="Triangular"), "XZ", overlay=True)
 
     def test_capability_matrix_and_cache_identity_are_geometry_specific(self):
         self.assertEqual(TRIANGULAR_CAPABILITIES["placements"], ("Linear",))
@@ -109,7 +109,7 @@ class TriangularApplicationEngineTests(unittest.TestCase):
         )
         with mock.patch("triangular_layers.require_memory", side_effect=rejection):
             with self.assertRaises(MemoryBudgetExceeded):
-                projection(GridConfig(10, 10, 2, geometry="Triangular"))
+                projection(GridConfig(11, 10, 2, geometry="Triangular"))
 
 
 @unittest.skipUnless(HAS_QT, "PySide6 is needed for GUI integration")
@@ -120,6 +120,7 @@ class TriangularGuiIntegrationTests(unittest.TestCase):
 
     def setUp(self):
         self.window = qt_app.MainWindow()
+        self.window.x_spin.setValue(9)
         self.window.timer.stop()
 
     def tearDown(self):
@@ -153,15 +154,15 @@ class TriangularGuiIntegrationTests(unittest.TestCase):
 
     def test_triangular_render_layer_accumulation_xz_mask_and_backend(self):
         w = self.window
-        w.set_dims(4, 7, 3)
+        w.set_dims(5, 7, 3)
         w.geometry.setCurrentText("Triangular")
         w.timer.stop()
         w.level.setValue(1)
         w.overlay.setChecked(False)
         w.render()
-        self.assertEqual(w.current_data["numbers"].shape, (7, 7))
-        self.assertEqual(int(w.current_data["valid_mask"].sum()), 19)
-        self.assertEqual(len(w.image_view._text_items), 19)
+        self.assertEqual(w.current_data["numbers"].shape, (7, 5))
+        self.assertEqual(int(w.current_data["valid_mask"].sum()), 21)
+        self.assertEqual(len(w.image_view._text_items), 21)
         invalid = tuple(np.argwhere(~w.current_data["valid_mask"])[0])
         valid = tuple(np.argwhere(w.current_data["valid_mask"])[0])
         self.assertIsNone(w.image_view.cell_detail_at(*invalid))

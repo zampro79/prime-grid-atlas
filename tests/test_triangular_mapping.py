@@ -17,7 +17,7 @@ from triangular_mapping import (
 class TriangularMappingTests(unittest.TestCase):
     def test_mapping_continuity_rows_layers_and_round_trips(self):
         for x, y, z, start in ((1, 1, 1, -2), (5, 1, 2, 10), (1, 5, 3, -2),
-                               (5, 5, 2, 1), (4, 7, 2, 17), (7, 4, 3, 100)):
+                               (5, 5, 2, 1), (5, 7, 2, 17), (7, 4, 3, 100)):
             mapping = TriangularLinearMapping(TriangularGeometry(x, y, z, start))
             expected = list(range(start, start + mapping.geometry.total_capacity))
             self.assertEqual(list(mapping.iter_integers()), expected)
@@ -60,7 +60,7 @@ class TriangularMappingTests(unittest.TestCase):
             mapping.layer_integers(3)
 
     def test_unsupported_placements_and_modes_are_explicit(self):
-        geometry = TriangularGeometry(4, 4)
+        geometry = TriangularGeometry(5, 4)
         for placement in (
             "Spiral inward", "Spiral outward (Ulam)", "Boustrophedon",
             "Hilbert curve", "Morton Z-order", "Diagonal zigzag",
@@ -77,7 +77,7 @@ class TriangularMappingTests(unittest.TestCase):
 
     def test_prime_classification_matches_independent_trial_division(self):
         for x, y, z, start in ((1, 1, 1, 0), (5, 5, 3, 1), (17, 64, 3, 1000),
-                               (64, 17, 3, 997)):
+                               (65, 17, 3, 997)):
             mapping = TriangularLinearMapping(TriangularGeometry(x, y, z, start))
             result = classify_triangular(mapping, "Primes")
             expected = np.fromiter(
@@ -108,7 +108,7 @@ class TriangularMappingTests(unittest.TestCase):
 
     def test_family_overflow_is_rejected_before_materialization(self):
         cases = (
-            (TriangularGeometry(2, 1, 1, INT64_MAX - 1), "Twin primes"),
+            (TriangularGeometry(3, 1, 1, INT64_MAX - 2), "Twin primes"),
             (TriangularGeometry(1, 1, 1, (INT64_MAX - 1) // 2 + 1),
              "Sophie Germain primes"),
             (TriangularGeometry(1, 1, 1, INT64_MIN), "Safe primes"),
@@ -121,7 +121,7 @@ class TriangularMappingTests(unittest.TestCase):
             materialize.assert_not_called()
 
     def test_memory_rejection_precedes_materialization(self):
-        mapping = TriangularLinearMapping(TriangularGeometry(10, 10, 2))
+        mapping = TriangularLinearMapping(TriangularGeometry(11, 10, 2))
         with mock.patch("triangular_mapping.require_memory", side_effect=MemoryBudgetExceeded(
             mock.Mock(additional_peak=1, total_peak=1, dominant_components=lambda: (),
                       confidence="test"),

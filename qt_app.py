@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSlider,
     QSpinBox,
+    QSizePolicy,
     QSplitter,
     QStatusBar,
     QTabWidget,
@@ -82,6 +83,7 @@ from compute_backend import (
 )
 from metrics import entropy_edge_mask
 from memory_policy import (
+    MemoryEstimate,
     MemoryBudgetExceeded,
     estimate_3d,
     estimate_scan,
@@ -327,7 +329,26 @@ class ImageView(QGraphicsView):
         self._grid_item = None
         self._text_items = []
 
-    def set_image(self, image, numbers, valid_mask=None, cell_details=None):
+    def set_image(self, image, numbers, valid_mask=None, cell_details=None, contiguous=False):
+        self.contiguous = contiguous
+        self._cell_origins = None
+        if contiguous:
+            rows, cols = np.asarray(numbers).shape
+            width = (cols + 1) // 2
+            require_memory(MemoryEstimate(
+                "contiguous triangular raster", temporary=width * rows * 64,
+                components={"raster QImage and pixmap copies": width * rows * 64},
+            ))
+            corrected = QImage(2 * width, 2 * rows, QImage.Format.Format_RGB888)
+            corrected.fill(QColor(190, 190, 190))
+            painter = QPainter(corrected)
+            for row in range(rows):
+                columns = np.flatnonzero(valid_mask[row])
+                for local, column in enumerate(columns):
+                    painter.fillRect(width - len(columns) + 2 * local, 2 * row,
+                                     2, 2, image.pixelColor(int(column), row))
+            painter.end()
+            image = corrected
         pixmap = QPixmap.fromImage(image)
         self._item.setPixmap(pixmap)
         self.numbers = np.asarray(numbers)
@@ -361,12 +382,19 @@ class ImageView(QGraphicsView):
         self._text_items.clear()
         rows, cols = self.numbers.shape
         path = QPainterPath()
-        for x in range(cols + 1):
-            path.moveTo(x, 0)
-            path.lineTo(x, rows)
-        for y in range(rows + 1):
-            path.moveTo(0, y)
-            path.lineTo(cols, y)
+        if self.contiguous:
+            width = (cols + 1) // 2
+            for row in range(rows):
+                count = int(self.valid_mask[row].sum())
+                for local in range(count):
+                    path.addRect(QRectF(width - count + 2 * local, 2 * row, 2, 2))
+        else:
+            for x in range(cols + 1):
+                path.moveTo(x, 0)
+                path.lineTo(x, rows)
+            for y in range(rows + 1):
+                path.moveTo(0, y)
+                path.lineTo(cols, y)
         self._grid_item = QGraphicsPathItem(path)
         pen = QPen(QColor(45, 45, 45, 150))
         pen.setCosmetic(True)
@@ -399,6 +427,13 @@ class ImageView(QGraphicsView):
                         x + (1 - bounds.width() * scale) / 2,
                         y + (1 - bounds.height() * scale) / 2,
                     )
+                    if self.contiguous:
+                        count = int(self.valid_mask[y].sum())
+                        local = int(np.count_nonzero(self.valid_mask[y, :x]))
+                        item.setScale(scale * 2)
+                        item.setPos((cols + 1) // 2 - count + 2 * local
+                                    + 1 - bounds.width() * scale,
+                                    2 * y + 1 - bounds.height() * scale)
                     item.setVisible(self.show_numbers)
                     self._scene.addItem(item)
                     self._text_items.append(item)
@@ -413,9 +448,14 @@ class ImageView(QGraphicsView):
         self._scene.addItem(self._item)
         self._grid_item = None
         self._text_items.clear()
-        text = self._scene.addText(message)
-        text.setDefaultTextColor(QColor(120, 20, 20))
-        self._scene.setSceneRect(self._scene.itemsBoundingRect())
+        if message:
+            text = self._scene.addText(message)
+            text.setDefaultTextColor(QColor(120, 20, 20))
+            self._scene.setSceneRect(self._scene.itemsBoundingRect())
+        else:
+            self._scene.setSceneRect(QRectF(0, 0, 1, 1))
+            self._image_shape = None
+            self.resetTransform()
 
     def wheelEvent(self, event):
         if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
@@ -441,7 +481,17 @@ class ImageView(QGraphicsView):
 
     def mouseMoveEvent(self, event):
         point = self.mapToScene(event.position().toPoint())
-        detail = self.cell_detail_at(int(point.y()), int(point.x()))
+        if getattr(self, "contiguous", False) and self.valid_mask is not None:
+            row = int(np.floor(point.y() / 2))
+            detail = None
+            if 0 <= row < self.valid_mask.shape[0]:
+                columns = np.flatnonzero(self.valid_mask[row])
+                local = int(np.floor((point.x() - (self.valid_mask.shape[1] + 1) // 2
+                                      + len(columns)) / 2))
+                if 0 <= local < len(columns):
+                    detail = self.cell_detail_at(row, int(columns[local]))
+        else:
+            detail = self.cell_detail_at(int(point.y()), int(point.x()))
         self.viewport().setToolTip(detail or "")
         super().mouseMoveEvent(event)
 
@@ -913,6 +963,7 @@ class ConfigurationTab(QWidget):
         notice.setWordWrap(True)
         root.addWidget(notice)
         scroll = QScrollArea()
+        self.sidebar_scroll = scroll
         scroll.setWidgetResizable(True)
         root.addWidget(scroll, 1)
         body = QWidget()
@@ -1153,7 +1204,6 @@ class ModuleScanTab(QWidget):
         self.worker.finished.connect(self.thread.quit)
         self.worker.failed.connect(self.thread.quit)
         self.thread.finished.connect(self.worker.deleteLater)
-        self.thread.finished.connect(self.thread.deleteLater)
         self.thread.finished.connect(self.thread_finished)
         self.thread.start()
 
@@ -1184,6 +1234,12 @@ class ModuleScanTab(QWidget):
             self.scan_metadata["_scan"]["backend_runtime_policy"] = status
 
     def thread_finished(self):
+        # finished is emitted before deferred worker destruction completes.
+        # Keep Python-owned worker wrappers alive until the native thread has
+        # finished cleanup; otherwise Python and Qt can delete them concurrently.
+        if self.thread is not None:
+            self.thread.wait()
+            self.thread.deleteLater()
         self.worker = None
         self.thread = None
         self.window.config_tab.setEnabled(True)
@@ -1540,11 +1596,13 @@ class MainWindow(QMainWindow):
         grid_page_layout = QVBoxLayout(grid_page)
         grid_page_layout.setContentsMargins(0, 0, 0, 0)
         splitter = QSplitter()
+        self.grid_splitter = splitter
         grid_page_layout.addWidget(splitter)
         self.tabs.addTab(grid_page, "Grid")
         scroll = QScrollArea()
+        self.sidebar_scroll = scroll
         scroll.setWidgetResizable(True)
-        scroll.setMinimumWidth(330)
+        scroll.setMinimumWidth(290)
         scroll.setMaximumWidth(470)
         controls = QWidget()
         side = QVBoxLayout(controls)
@@ -1555,11 +1613,11 @@ class MainWindow(QMainWindow):
         splitter.setStretchFactor(1, 1)
 
         dimensions = QGroupBox("Dimensions")
-        grid = QGridLayout(dimensions)
+        grid = QFormLayout(dimensions)
+        grid.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.geometry = QComboBox()
         self.geometry.addItems(GEOMETRIES)
-        grid.addWidget(QLabel("Geometry"), 0, 0)
-        grid.addWidget(self.geometry, 0, 1, 1, 2)
+        grid.addRow("Geometry", self.geometry)
         self.x_spin = self.spin(10, 1, 9999)
         self.y_spin = self.spin(10, 1, 9999)
         self.z_spin = self.spin(10, 1, 9999)
@@ -1568,17 +1626,17 @@ class MainWindow(QMainWindow):
         ):
             dimension_label = QLabel(label)
             setattr(self, f"{label.lower()}_label", dimension_label)
-            grid.addWidget(dimension_label, 1, col * 2)
-            grid.addWidget(widget, 1, col * 2 + 1)
+            grid.addRow(dimension_label, widget)
         self.capacity_label = QLabel()
         self.capacity_label.setWordWrap(True)
-        grid.addWidget(self.capacity_label, 2, 0, 1, 6)
+        grid.addRow(self.capacity_label)
         self.lock_ratio = QCheckBox("Lock aspect ratio")
         self.lock_ratio.toggled.connect(self.lock_ratio_changed)
-        grid.addWidget(self.lock_ratio, 3, 0, 1, 3)
+        grid.addRow(self.lock_ratio)
         draw = QPushButton("Draw")
+        self.draw_button = draw
         draw.clicked.connect(self.render)
-        grid.addWidget(draw, 3, 3, 1, 3)
+        grid.addRow(draw)
         side.addWidget(dimensions)
 
         presets = QGroupBox("Quick presets")
@@ -1594,7 +1652,7 @@ class MainWindow(QMainWindow):
         for i, (text, args) in enumerate(preset_data):
             button = QPushButton(text)
             button.clicked.connect(lambda checked=False, a=args: self.apply_preset(*a))
-            pg.addWidget(button, i // 2, i % 2)
+            pg.addWidget(button, i, 0)
         side.addWidget(presets)
 
         analysis = QGroupBox("Numerical analysis")
@@ -1705,6 +1763,7 @@ class MainWindow(QMainWindow):
         side.addWidget(view)
 
         actions = QGroupBox("Actions")
+        self.configuration_actions = [draw]
         ag = QGridLayout(actions)
         for index, (text, slot) in enumerate(
             (
@@ -1718,8 +1777,9 @@ class MainWindow(QMainWindow):
             )
         ):
             button = QPushButton(text)
+            self.configuration_actions.append(button)
             button.clicked.connect(slot)
-            ag.addWidget(button, index // 2, index % 2)
+            ag.addWidget(button, index, 0)
         side.addWidget(actions)
         side.addStretch()
         self.setStatusBar(QStatusBar())
@@ -1753,6 +1813,32 @@ class MainWindow(QMainWindow):
         self.config_tab = ConfigurationTab(self)
         self.config_tab.applied.connect(self.apply_app_config)
         self.tabs.addTab(self.config_tab, "Configuration")
+        for form_layout in (form, vf):
+            form_layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+            form_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        for combo in controls.findChildren(QComboBox):
+            combo.setMinimumContentsLength(8)
+            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        for label in controls.findChildren(QLabel):
+            label.setWordWrap(True)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.size_sidebar()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.size_sidebar()
+
+    def size_sidebar(self):
+        """Choose readable initial space while reserving the main canvas."""
+        if not hasattr(self, "sidebar_scroll") or not hasattr(self, "grid_splitter"):
+            return
+        hint = self.sidebar_scroll.widget().sizeHint().width()
+        available = self.grid_splitter.width()
+        desired = min(470, max(360, hint + 24), max(290, int(available * 0.40)))
+        self.grid_splitter.setSizes([desired, max(320, available - desired)])
 
     @staticmethod
     def spin(value, low, high):
@@ -1775,6 +1861,9 @@ class MainWindow(QMainWindow):
         )
 
     def update_capacity_label(self):
+        if self.geometry.currentText() == "Triangular" and self.x_spin.value() % 2 == 0:
+            self.capacity_label.setText("Invalid triangular X: an odd value is required")
+            return
         if self.geometry.currentText() == "Triangular":
             geometry = TriangularGeometry(
                 self.x_spin.value(), self.y_spin.value(), self.z_spin.value(),
@@ -1790,6 +1879,17 @@ class MainWindow(QMainWindow):
             self.capacity_label.setText(f"Rectangular cells: {total:,} total")
 
     def geometry_changed(self, geometry):
+        if geometry == "Triangular" and self.x_spin.value() % 2 == 0:
+            self.geometry.blockSignals(True)
+            self.geometry.setCurrentText("Rectangular")
+            self.geometry.blockSignals(False)
+            QMessageBox.information(self, "Odd X required", "Triangular X must be odd. Enter an odd X explicitly.")
+            return
+        self.x_spin.setSingleStep(2 if geometry == "Triangular" else 1)
+        if geometry == "Triangular":
+            self.lock_ratio.setChecked(False)
+        self.lock_ratio.setEnabled(geometry != "Triangular")
+        self.lock_ratio.setToolTip("Rectangular only: scales the numerical dimensions together")
         if geometry == "Triangular" and self.placement.currentText() != "Linear":
             QMessageBox.information(
                 self, "Linear placement required",
@@ -1922,7 +2022,35 @@ class MainWindow(QMainWindow):
         self.mode.setCurrentText(mode)
 
     def schedule_render(self, *args):
+        if not self.validate_current_configuration():
+            return
         self.timer.start(get_config().redraw_delay_ms)
+
+    def validate_current_configuration(self):
+        """Validate widget state before constructing a scientific configuration."""
+        if not hasattr(self, "configuration_actions"):
+            return True
+        invalid = (
+            self.geometry.currentText() == "Triangular"
+            and self.x_spin.value() % 2 == 0
+        )
+        for action in self.configuration_actions:
+            action.setEnabled(not invalid)
+        if invalid:
+            self.timer.stop()
+            self.current_data = None
+            self.current_image = None
+            self._render_provenance = None
+            self.image_view.set_error("")
+            self._configuration_invalid = True
+            self.capacity_label.setText("Invalid triangular X: an odd value is required")
+            self.statusBar().clearMessage()
+            return False
+        if getattr(self, "_configuration_invalid", False):
+            self._configuration_invalid = False
+            self.update_capacity_label()
+            self.statusBar().clearMessage()
+        return True
 
     def apply_app_config(self, config):
         """Apply a configuration profile without restarting the application."""
@@ -1941,7 +2069,9 @@ class MainWindow(QMainWindow):
         )
 
     def dimension_changed(self, axis):
-        if self.lock_ratio.isChecked() and not self._ratio_guard:
+        if not self.validate_current_configuration():
+            return
+        if self.geometry.currentText() == "Rectangular" and self.lock_ratio.isChecked() and not self._ratio_guard:
             old = dict(zip("xyz", self._locked_dims))
             source = {"x": self.x_spin, "y": self.y_spin, "z": self.z_spin}[
                 axis
@@ -1976,6 +2106,8 @@ class MainWindow(QMainWindow):
         self.level_value.setText(f"{self.level.value() + 1}/{self.level.maximum() + 1}")
 
     def plane_changed(self, *args):
+        if not self.validate_current_configuration():
+            return
         cfg = self.config()
         maximum = {"XY": cfg.z, "XZ": cfg.y, "YZ": cfg.x}[self.plane.currentText()] - 1
         self.level.setMaximum(maximum)
@@ -2032,6 +2164,11 @@ class MainWindow(QMainWindow):
         self.plane_changed()
 
     def apply_preset(self, x, y, z, mode=None, overlay=None, view=None):
+        if self.geometry.currentText() == "Triangular" and (
+            x % 2 == 0 or view not in (None, "Classic", "Heatmap", "Normalized heatmap")
+        ):
+            self.statusBar().showMessage("This preset requires Rectangular geometry; configuration unchanged")
+            return
         self.set_dims(x, y, z)
         z_diamond_preset = (x, y, z) == (71, 30, 30)
         if z_diamond_preset:
@@ -2048,6 +2185,8 @@ class MainWindow(QMainWindow):
         self.schedule_render()
 
     def render(self):
+        if not self.validate_current_configuration():
+            return
         experiment_started_at = utc_now()
         try:
             cfg = self.config()
@@ -2206,6 +2345,7 @@ class MainWindow(QMainWindow):
                 np.flipud(spectrum) if is_fft else np.asarray(data["numbers"]),
                 np.flipud(valid_mask) if is_fft else valid_mask,
                 cell_details,
+                False,
             )
             self.current_image = image
             self.current_data = data
@@ -2365,6 +2505,8 @@ class MainWindow(QMainWindow):
             )
 
     def show_3d(self):
+        if hasattr(self, "validate_current_configuration") and not self.validate_current_configuration():
+            return
         if getattr(self.config(), "geometry", "Rectangular") == "Triangular":
             QMessageBox.information(self, "Deferred", "Triangular 3D rendering is deferred.")
             return

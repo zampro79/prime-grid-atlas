@@ -21,7 +21,7 @@ class TriangularLayersTests(unittest.TestCase):
         )
 
     def test_layer_access_intervals_values_coordinates_and_iteration(self):
-        layers = self.layers(4, 7, 3, 17)
+        layers = self.layers(5, 7, 3, 17)
         n = layers.geometry.layer_capacity
         views = list(layers.iter_layers())
         self.assertEqual([view.layer for view in views], [0, 1, 2])
@@ -38,7 +38,7 @@ class TriangularLayersTests(unittest.TestCase):
                 layers.layer(invalid)
 
     def test_all_modes_strategies_conservation_frequency_and_additivity(self):
-        for x, y in ((1, 5), (5, 1), (5, 5), (3, 8), (8, 3)):
+        for x, y in ((1, 5), (5, 1), (5, 5), (3, 8), (9, 3)):
             layers = self.layers(x, y, 5, -5)
             classified = None
             for mode in SUPPORTED_ARITHMETIC_MODES:
@@ -74,7 +74,7 @@ class TriangularLayersTests(unittest.TestCase):
             np.testing.assert_array_equal(accumulated.frequencies, accumulated.hits.astype(float))
 
     def test_xz_fixed_logical_row_contract_and_scalar_fields(self):
-        layers = self.layers(4, 7, 3, 17)
+        layers = self.layers(5, 7, 3, 17)
         for row in (0, 3, 6):
             for mode in ("Primes", "Residues modulo N", "Möbius μ(n)"):
                 section = layers.xz_section(row, mode, 5)
@@ -107,12 +107,12 @@ class TriangularLayersTests(unittest.TestCase):
                 layers.accumulate_xy(**kwargs)
 
     def test_masked_canvas_preserves_valid_cells_and_excludes_padding(self):
-        layers = self.layers(4, 7, 2, 1)
+        layers = self.layers(5, 7, 2, 1)
         compact = np.arange(2 * layers.geometry.layer_capacity).reshape(
             2, layers.geometry.layer_capacity
         )
         result = layers.to_canvas(compact, fill_value=-1)
-        self.assertEqual(result.values.shape, (2, 7, 7))
+        self.assertEqual(result.values.shape, (2, 7, 5))
         self.assertEqual(result.valid_mask.shape, result.values.shape)
         self.assertEqual(int(result.valid_mask.sum()), compact.size)
         np.testing.assert_array_equal(result.values[result.valid_mask], compact.ravel())
@@ -121,7 +121,7 @@ class TriangularLayersTests(unittest.TestCase):
             layers.to_canvas(np.zeros(layers.geometry.layer_capacity + 1))
 
     def test_z_columns_are_arithmetic_progressions_and_gcd_exception_rule(self):
-        layers = self.layers(6, 5, 8, 1)
+        layers = self.layers(7, 5, 8, 1)
         n = layers.geometry.layer_capacity
         primes = layers.accumulate_xy("Primes")
         for planar, hit_count in enumerate(primes.hits):
@@ -139,7 +139,7 @@ class TriangularLayersTests(unittest.TestCase):
         return all(value % divisor for divisor in range(2, math.isqrt(value) + 1))
 
     def test_memory_rejection_precedes_output_and_canvas_allocations(self):
-        layers = self.layers(10, 10, 3, 1)
+        layers = self.layers(11, 10, 3, 1)
         rejection = MemoryBudgetExceeded(
             mock.Mock(additional_peak=1, total_peak=1, dominant_components=lambda: (), confidence="test"),
             mock.Mock(bytes=0, source="test"),

@@ -19,10 +19,10 @@ class TriangularGeometryTests(unittest.TestCase):
         (1, 1, 1, 1, [1], [0, 1]),
         (5, 1, 2, 10, [5], [0, 5]),
         (1, 5, 3, -2, [1, 1, 1, 1, 1], [0, 1, 2, 3, 4, 5]),
-        (5, 5, 2, 1, [1, 2, 3, 4, 5], [0, 1, 3, 6, 10, 15]),
-        (2, 5, 1, 0, [1, 1, 2, 2, 2], [0, 1, 2, 4, 6, 8]),
+        (5, 5, 2, 1, [1, 3, 3, 5, 5], [0, 1, 4, 7, 12, 17]),
+        (3, 5, 1, 0, [1, 1, 3, 3, 3], [0, 1, 2, 5, 8, 11]),
         (5, 2, 3, 100, [1, 5], [0, 1, 6]),
-        (4, 7, 2, 17, [1, 2, 2, 3, 3, 4, 4], [0, 1, 3, 5, 8, 11, 15, 19]),
+        (5, 3, 2, 17, [1, 3, 5], [0, 1, 4, 9]),
         (7, 4, 2, 17, [1, 3, 5, 7], [0, 1, 4, 9, 16]),
     )
 
@@ -40,19 +40,19 @@ class TriangularGeometryTests(unittest.TestCase):
                 )
 
     def test_monotonic_vertex_base_and_triangular_numbers(self):
-        for x in range(1, 65):
+        for x in range(1, 128, 2):
             for y in range(1, 65):
                 widths = TriangularGeometry(x, y).widths
                 self.assertTrue(all(a <= b for a, b in zip(widths, widths[1:])))
                 self.assertEqual(widths[-1], x)
                 self.assertEqual(widths[0], x if y == 1 else 1)
         for side in range(1, 100):
-            domain = TriangularGeometry(side, side)
-            self.assertEqual(domain.widths, tuple(range(1, side + 1)))
-            self.assertEqual(domain.layer_capacity, side * (side + 1) // 2)
+            domain = TriangularGeometry(2 * side - 1, side)
+            self.assertEqual(domain.widths, tuple(range(1, 2 * side, 2)))
+            self.assertEqual(domain.layer_capacity, side * side)
 
     def test_bijection_round_trips_continuity_and_layer_separation(self):
-        for x, y, z in ((1, 1, 1), (2, 5, 3), (5, 2, 3), (9, 9, 4)):
+        for x, y, z in ((1, 1, 1), (3, 5, 3), (5, 2, 3), (9, 9, 4)):
             domain = TriangularGeometry(x, y, z, start=-7)
             logical = []
             for cell in domain.iter_cells():
@@ -93,7 +93,7 @@ class TriangularGeometryTests(unittest.TestCase):
         for args in ((1.0, 2), (2, "3"), (True, 2), (2, 2, False)):
             with self.subTest(args=args), self.assertRaises(TypeError):
                 TriangularGeometry(*args)
-        domain = TriangularGeometry(4, 3, 2)
+        domain = TriangularGeometry(5, 3, 2)
         for coordinates in ((-1, 0, 0), (2, 0, 0), (0, -1, 0), (0, 3, 0),
                             (0, 0, -1), (0, 0, 1)):
             with self.subTest(coordinates=coordinates), self.assertRaises(IndexError):
@@ -104,7 +104,7 @@ class TriangularGeometryTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             domain.index_to_logical(1.0)
         with self.assertRaises(IndexError):
-            triangular_row_width(4, 3, 3)
+            triangular_row_width(5, 3, 3)
 
     def test_supported_numeric_boundaries(self):
         maximum_line = TriangularGeometry(sys.maxsize, 1, 1, INT64_MIN)
@@ -113,7 +113,7 @@ class TriangularGeometryTests(unittest.TestCase):
         with self.assertRaises(OverflowError):
             TriangularGeometry(sys.maxsize, 1, 2)
         with self.assertRaises(OverflowError):
-            TriangularGeometry(2, 1, 1, INT64_MAX)
+            TriangularGeometry(3, 1, 1, INT64_MAX)
         with self.assertRaises(OverflowError):
             TriangularGeometry(1, 1, 1, INT64_MIN - 1)
         with self.assertRaises(OverflowError):
@@ -123,7 +123,7 @@ class TriangularGeometryTests(unittest.TestCase):
         rng = random.Random(0x14C2026)
         for _ in range(2000):
             domain = TriangularGeometry(
-                rng.randint(1, 200), rng.randint(1, 200), rng.randint(1, 10),
+                2 * rng.randint(1, 100) - 1, rng.randint(1, 200), rng.randint(1, 10),
                 rng.randint(-1000, 1000),
             )
             index = rng.randrange(domain.total_capacity)

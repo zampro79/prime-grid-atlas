@@ -263,7 +263,7 @@ class TriangularLayers:
         n = self.geometry.layer_capacity
         if values.ndim < 1 or values.shape[-1] != n:
             raise ValueError(f"compact_values must end with the planar capacity {n}")
-        canvas_shape = values.shape[:-1] + (self.geometry.y, 2 * self.geometry.x - 1)
+        canvas_shape = values.shape[:-1] + (self.geometry.y, self.geometry.x)
         cells = int(np.prod(canvas_shape, dtype=object))
         require_memory(MemoryEstimate(
             "triangular masked canvas",
@@ -274,7 +274,7 @@ class TriangularLayers:
         mask = np.zeros(canvas_shape, dtype=bool)
         for row, width in enumerate(self.geometry.widths):
             planar = slice(self.geometry.row_offsets[row], self.geometry.row_offsets[row + 1])
-            columns = np.arange(1 - width, width, 2) + self.geometry.x - 1
+            columns = np.arange(width) + (self.geometry.x - width) // 2
             canvas[..., row, columns] = values[..., planar]
             mask[..., row, columns] = True
         return TriangularCanvas(canvas, mask)
