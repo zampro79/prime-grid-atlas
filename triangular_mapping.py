@@ -56,7 +56,11 @@ def _placement(value) -> str:
 
 def _array_estimate(operation: str, cells: int, bytes_per_cell: int) -> MemoryEstimate:
     size = int(cells) * int(bytes_per_cell)
-    return MemoryEstimate(operation, persistent=size, components={operation: size})
+    # arange + offset creates an output while the arange input is still live.
+    return MemoryEstimate(
+        operation, persistent=size, temporary=size,
+        components={operation: size, "arange addition temporary": size},
+    )
 
 
 @dataclass(frozen=True, slots=True)

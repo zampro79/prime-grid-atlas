@@ -91,7 +91,7 @@ from memory_policy import (
 )
 from mode_catalog import MODE_GROUPS, PRIME_MODES
 from grid_model import spherical_shell_positions
-from triangular_geometry import TriangularGeometry
+from triangular_geometry import TriangularGeometry, triangular_row_width
 from provenance import (
     ExportConsistencyGuard,
     collect_environment,
@@ -305,6 +305,41 @@ def colorize_fft(values):
     return rgb
 
 
+class TriangularCellDetails:
+    """Constant-size tooltip provider owning one successful display generation.
+
+    Arrays are shared with the displayed projection, never regenerated here.
+    No per-cell strings or lookup cache are retained.
+    """
+
+    __slots__ = ("data", "x", "y", "plane")
+
+    def __init__(self, data, x, y, plane):
+        self.data, self.x, self.y, self.plane = data, x, y, plane
+
+    def __call__(self, row, column):
+        data = self.data
+        if not (0 <= row < data["proj_y"] and 0 <= column < data["proj_x"]):
+            return None
+        if not data["valid_mask"][row, column]:
+            return None
+        if self.plane == "XY":
+            width = triangular_row_width(self.x, self.y, row)
+            local_column = column - (self.x - width) // 2
+            u2 = 2 * local_column - width + 1
+            layer = data["depth"]
+        else:
+            local_column = int(data["columns"][column])
+            u2 = int(data["u2"][column])
+            layer = row
+        return (
+            f"row {data.get('logical_row', row)} | local column {local_column} | "
+            f"u2 {u2} | layer {layer} | integer {int(data['numbers'][row, column])} | "
+            f"selected {bool(data['selected'][row, column])} | hits {int(data['hits'][row, column])} | "
+            f"frequency {float(data['hits'][row, column]) / max(1, data['visible_depth']):.6f}"
+        )
+
+
 class ImageView(QGraphicsView):
     level_delta = Signal(int)
 
@@ -478,6 +513,8 @@ class ImageView(QGraphicsView):
         ):
             return None
         if self.cell_details is not None:
+            if callable(self.cell_details):
+                return self.cell_details(row, column)
             return self.cell_details[row][column]
         return f"row {row} | column {column} | integer {int(self.numbers[row, column])}"
 
@@ -493,7 +530,8 @@ class ImageView(QGraphicsView):
                 if 0 <= local < len(columns):
                     detail = self.cell_detail_at(row, int(columns[local]))
         else:
-            detail = self.cell_detail_at(int(point.y()), int(point.x()))
+            coordinate = np.floor if callable(self.cell_details) else int
+            detail = self.cell_detail_at(int(coordinate(point.y())), int(coordinate(point.x())))
         self.viewport().setToolTip(detail or "")
         super().mouseMoveEvent(event)
 
@@ -2351,23 +2389,9 @@ class MainWindow(QMainWindow):
             )
             cell_details = None
             if cfg.geometry == "Triangular":
-                cell_details = [[None] * data["proj_x"] for _ in range(data["proj_y"])]
-                for row, column in zip(*np.nonzero(valid_mask)):
-                    if self.plane.currentText() == "XY":
-                        width = int(valid_mask[row].sum())
-                        local_column = int(np.count_nonzero(valid_mask[row, :column]))
-                        u2 = 2 * local_column - width + 1
-                        layer = data["depth"]
-                    else:
-                        local_column = int(data["columns"][column])
-                        u2 = int(data["u2"][column])
-                        layer = row
-                    cell_details[row][column] = (
-                        f"row {data.get('logical_row', row)} | local column {local_column} | "
-                        f"u2 {u2} | layer {layer} | integer {int(data['numbers'][row, column])} | "
-                        f"selected {bool(data['selected'][row, column])} | hits {int(data['hits'][row, column])} | "
-                        f"frequency {float(data['hits'][row, column]) / max(1, data['visible_depth']):.6f}"
-                    )
+                cell_details = TriangularCellDetails(
+                    data, cfg.x, cfg.y, self.plane.currentText(),
+                )
             self.image_view.set_image(
                 image,
                 np.flipud(spectrum) if is_fft else np.asarray(data["numbers"]),

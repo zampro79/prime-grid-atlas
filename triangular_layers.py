@@ -223,12 +223,15 @@ class TriangularLayers:
         require_memory(MemoryEstimate(
             "triangular XZ section",
             persistent=z * width * 18 + width * 16,
+            temporary=max(self.geometry.layer_capacity * 25, width * 8),
             components={"numbers selection scalar and mask": z * width * 18,
-                        "coordinates": width * 16},
+                        "coordinates": width * 16,
+                        "one classified layer": self.geometry.layer_capacity * 25,
+                        "coordinate expression temporary": width * 8},
         ))
         numbers = np.empty((z, width), dtype=np.int64)
         selected = np.empty((z, width), dtype=bool)
-        scalar_rows = []
+        scalar_values = None
         scalar_present = None
         begin = self.geometry.row_offsets[row]
         end = self.geometry.row_offsets[row + 1]
@@ -239,11 +242,14 @@ class TriangularLayers:
             present = classified.scalar_values is not None
             if scalar_present is None:
                 scalar_present = present
+                if present:
+                    scalar_values = np.empty((z, width), dtype=np.float64)
             elif scalar_present != present:
                 raise AssertionError("scalar field presence changed between layers")
             if present:
-                scalar_rows.append(classified.scalar_values[0, begin:end])
-        scalar_values = np.stack(scalar_rows) if scalar_present else None
+                # Assignment copies just this row; no view retains the layer.
+                scalar_values[layer] = classified.scalar_values[0, begin:end]
+            del classified
         columns = np.arange(width, dtype=np.int64)
         u2 = 2 * columns - width + 1
         total = int(selected.sum())
