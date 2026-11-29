@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pga:candidate:triangular-visual-1.0",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "pga.triangular.visual/1.0"
+    },
+    "kind": {
+      "const": "viewport_screenshot"
+    },
+    "numeric_source": {
+      "type": "string"
+    },
+    "configuration_id": {
+      "type": "string"
+    },
+    "row_origin": {
+      "const": "top"
+    },
+    "column_direction": {
+      "const": "right"
+    },
+    "mask_padding_rgb": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "viewport": {
+      "type": "object",
+      "properties": {
+        "pixel_width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pixel_height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "zoom": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pan": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "device_pixel_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "pixel_width",
+        "pixel_height",
+        "zoom",
+        "pan",
+        "device_pixel_ratio"
+      ],
+      "additionalProperties": false
+    },
+    "field_source": {
+      "enum": [
+        "selection",
+        "hits",
+        "frequency",
+        "current_layer_integer",
+        "current_layer_scalar"
+      ]
+    },
+    "colormap": {
+      "type": "string"
+    },
+    "normalization": {
+      "type": "object"
+    },
+    "legend": {
+      "type": "object"
+    },
+    "reproducibility": {
+      "const": "illustrative; numerical dataset authoritative"
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "numeric_source",
+    "configuration_id",
+    "row_origin",
+    "column_direction",
+    "mask_padding_rgb",
+    "viewport",
+    "field_source",
+    "colormap",
+    "normalization",
+    "legend",
+    "reproducibility"
+  ],
+  "additionalProperties": false
+}

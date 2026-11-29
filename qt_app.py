@@ -6,7 +6,7 @@ from pathlib import Path
 import traceback
 
 import numpy as np
-from PySide6.QtCore import QObject, QRectF, Qt, QThread, QTimer, Signal, Slot
+from PySide6.QtCore import QBuffer, QIODevice, QObject, QRectF, Qt, QThread, QTimer, Signal, Slot, qVersion
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
     QGraphicsSimpleTextItem,
     QGraphicsView,
     QProgressBar,
+    QProgressDialog,
     QPushButton,
     QScrollArea,
     QSlider,
@@ -1831,6 +1832,15 @@ class MainWindow(QMainWindow):
             button.clicked.connect(slot)
             ag.addWidget(button, index, 0)
         side.addWidget(actions)
+        for index, (name, text, slot) in enumerate((
+            ('triangular_export_button', 'Export triangular bundle', self.export_triangular),
+            ('triangular_save_button', 'Save triangular configuration', self.save_triangular_configuration),
+            ('triangular_load_button', 'Load triangular configuration', self.load_triangular_configuration),
+        ), 7):
+            button = QPushButton(text)
+            setattr(self, name, button)
+            button.clicked.connect(slot)
+            ag.addWidget(button, index, 0)
         side.addStretch()
         self.setStatusBar(QStatusBar())
 
@@ -2100,6 +2110,7 @@ class MainWindow(QMainWindow):
         )
         for action in self.configuration_actions:
             action.setEnabled(not invalid)
+        self.update_triangular_export_actions(invalid)
         if invalid:
             self.timer.stop()
             self.current_data = None
@@ -2422,6 +2433,7 @@ class MainWindow(QMainWindow):
             self.metric_row.setMaximum(cfg.y - 1 if scientific is not None else 0)
             self.update_metric_row()
             self._render_provenance = render_provenance
+            self.update_triangular_export_actions()
             self.backend_label.setText(backend_text)
             self.statusBar().showMessage(status_text)
         except MemoryBudgetExceeded as exc:
@@ -2437,6 +2449,192 @@ class MainWindow(QMainWindow):
             if self.current_data is None:
                 self.image_view.set_error(f"Rendering error:\n{exc}")
             self.statusBar().showMessage(f"Rendering error: {exc}")
+
+    def update_triangular_export_actions(self, invalid=False):
+        if not hasattr(self, 'triangular_export_button'):
+            return
+        active = getattr(self, '_triangular_job', None) is not None
+        triangular = self.geometry.currentText() == 'Triangular'
+        for action in self.configuration_actions:
+            if action.text() in ('3D view', 'Module scan', 'FFT 2D', 'Save FFT', 'Compare placements'):
+                action.setEnabled(not invalid and not triangular)
+        supported = (not invalid and not active and self.geometry.currentText() == 'Triangular'
+                     and self.current_data is not None
+                     and self.current_data.get('geometry') == 'Triangular')
+        self.triangular_export_button.setEnabled(supported)
+        self.triangular_save_button.setEnabled(supported)
+        self.triangular_load_button.setEnabled(not active)
+
+    def triangular_configuration(self):
+        from triangular_export import make_configuration
+        observed = getattr(self, '_render_provenance', None)
+        current = _grid_configuration(self.config(), self.plane.currentText(), self.level.value(),
+                                      self.overlay.isChecked(), self.view_mode.currentText())
+        if (observed is None or current != observed['configuration']
+                or self.current_data is None or self.geometry.currentText() != 'Triangular'):
+            raise ValueError('Draw the current valid triangular configuration before exporting')
+        return make_configuration(self.config(), self.plane.currentText(), self.level.value(),
+                                  self.overlay.isChecked(), self.view_mode.currentText(),
+                                  self.show_numbers.isChecked(), self.show_grid.isChecked())
+
+    def triangular_visual(self, config):
+        """Describe the existing viewport; numerical observations remain authoritative."""
+        from triangular_export import configuration_id
+        viewport = self.image_view.viewport()
+        require_memory(MemoryEstimate('triangular viewport PNG', temporary=int(
+            viewport.width()*viewport.height()*viewport.devicePixelRatioF()**2*24)))
+        pixmap = viewport.grab()
+        buffer = QBuffer()
+        buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+        if not pixmap.save(buffer, 'PNG'):
+            raise OSError('Could not encode viewport PNG')
+        png = bytes(buffer.data())
+        buffer.close()
+        view = config['visual']['view']
+        mode = config['arithmetic']['mode']
+        scalar = mode in ('Residues modulo N', 'GCD with N', 'Divisor count τ(n)', 'Möbius μ(n)')
+        accumulated = config['selection']['kind'] == 'xy_accumulation'
+        if scalar:
+            field = 'current_layer_scalar'
+        elif view == 'Classic':
+            field = 'hits' if accumulated else 'selection'
+        elif accumulated:
+            field = 'frequency' if view == 'Normalized heatmap' else 'hits'
+        else:
+            field = 'current_layer_integer'
+        colormap = ('residue_palette_10' if view=='Classic' and mode=='Residues modulo N'
+                    else 'signed_mobius' if view=='Classic' and mode=='Möbius μ(n)'
+                    else 'selected_red_white' if view=='Classic' and not scalar
+                    else 'blue_white_red')
+        values = analysis_values(self.current_data, view, self.overlay.isChecked())
+        valid = np.asarray(self.current_data['valid_mask']).ravel()
+        valid_values = np.asarray(values).ravel()[valid]
+        transform = self.image_view.transform()
+        descriptor = dict(
+            schema='pga.triangular.visual/1.0', kind='viewport_screenshot', numeric_source='data.csv',
+            configuration_id=configuration_id(config), row_origin='top', column_direction='right',
+            mask_padding_rgb=[190,190,190],
+            viewport=dict(pixel_width=pixmap.width(),pixel_height=pixmap.height(),zoom=transform.m11(),
+                          pan=[float(self.image_view.horizontalScrollBar().value()),
+                               float(self.image_view.verticalScrollBar().value())],
+                          device_pixel_ratio=pixmap.devicePixelRatioF()),
+            field_source=field, colormap=colormap,
+            normalization=dict(view=view, displayed_values_min=float(valid_values.min()),
+                               displayed_values_max=float(valid_values.max()),
+                               heatmap='clip((value-low)/max(1e-15,high-low),0,1); blue-white-red',
+                               normalized_stage='source min/max with denominator max(1,high-low), then heatmap; Boolean overlay starts with h/L',
+                               classic_overlay_strength='(hits / visible_depth) ** 0.6',
+                               numbers=config['visual']['show_numbers'], grid=config['visual']['show_grid'],
+                               arithmetic_parameter=config['arithmetic']['parameter']),
+            legend=dict(visible=False, units=field,
+                        description='Existing viewport has no drawn colorbar; descriptor and source hashes identify transfer',
+                        clipping='heatmap and Boolean overlay [0,1]',
+                        scalar_overlay='current-layer scalar values; CSV accumulation contains Boolean hits, not accumulated scalar values'),
+            reproducibility='illustrative; numerical dataset authoritative')
+        return png, descriptor
+
+    def start_triangular_export(self, destination, include_visual=True):
+        from triangular_export import ExportBundle, prepare_display_result
+        if getattr(self, '_triangular_job', None) is not None:
+            raise ValueError('An export is already running')
+        config = self.triangular_configuration()
+        result = prepare_display_result(config, self.current_data)
+        visual = self.triangular_visual(config) if include_visual else None
+        job = ExportBundle(destination, result, application_version=APP_VERSION, visual=visual)
+        job.manifest['environment']['qt'] = qVersion()
+        self._triangular_job = job
+        self._triangular_steps = job.steps()
+        self._triangular_progress = QProgressDialog('Writing triangular bundle…', 'Cancel', 0, 0, self)
+        self._triangular_progress.setWindowModality(Qt.WindowModality.WindowModal)
+        self._triangular_progress.setAutoClose(False)
+        self._triangular_progress.setAutoReset(False)
+        self._triangular_progress.canceled.connect(job.cancel)
+        self._triangular_progress.show()
+        self._triangular_timer = QTimer(self)
+        self._triangular_timer.timeout.connect(self.advance_triangular_export)
+        self._triangular_timer.start(0)
+        self.update_triangular_export_actions()
+        return job
+
+    def advance_triangular_export(self):
+        job = getattr(self, '_triangular_job', None)
+        if job is None:
+            return
+        message = None
+        try:
+            next(self._triangular_steps)
+            return
+        except StopIteration:
+            message = f'Triangular export {job.status}: {job.destination}'
+        except Exception as exc:
+            message = f'Triangular export failed: {exc}'
+        self._triangular_timer.stop()
+        self._triangular_timer.deleteLater()
+        self._triangular_progress.close()
+        self._triangular_progress.deleteLater()
+        self._triangular_job = None
+        self._triangular_steps = None
+        self.update_triangular_export_actions()
+        self.statusBar().showMessage(message)
+
+    def export_triangular(self):
+        import uuid
+        parent = QFileDialog.getExistingDirectory(self, 'Choose parent for a new triangular bundle')
+        if parent:
+            try:
+                self.start_triangular_export(Path(parent)/('triangular-export-'+uuid.uuid4().hex))
+            except Exception as exc:
+                QMessageBox.warning(self, 'Triangular export', str(exc))
+
+    def save_triangular_configuration(self):
+        from triangular_export import save_configuration
+        path, _ = QFileDialog.getSaveFileName(self, 'Save new triangular configuration', 'triangular-configuration.json', 'JSON (*.json)')
+        if path:
+            try:
+                save_configuration(path, self.triangular_configuration())
+            except Exception as exc:
+                QMessageBox.warning(self, 'Triangular configuration', str(exc))
+
+    def apply_triangular_configuration(self, config):
+        from triangular_export import validate_configuration
+        validate_configuration(config)
+        g, a, s, p = (config[k] for k in ('geometry','arithmetic','selection','processing'))
+        # This GUI computes streaming blocks of one. Headless APIs support all three strategies.
+        if s['kind']=='xy_accumulation' and (p['strategy']!='streaming' or p['block_layers']!=1):
+            raise ValueError('GUI supports streaming/block_layers=1; use headless APIs for other strategies')
+        for name, widget, value in (
+            ('X',self.x_spin,g['x']),('Y',self.y_spin,g['y']),('Z',self.z_spin,g['z']),
+            ('Start',self.start_spin,g['start']),('Parameter',self.param,a['parameter'])):
+            if not widget.minimum() <= value <= widget.maximum():
+                raise ValueError(f'{name} is outside GUI range; no clamping performed')
+        self.timer.stop()
+        self.geometry.setCurrentText('Triangular')
+        for name in ('x','y','z'):
+            getattr(self,name+'_spin').setValue(g[name])
+        self.start_spin.setValue(g['start'])
+        self.set_mode(a['mode'])
+        self.param.setValue(a['parameter'])
+        self.placement.setCurrentText('Linear')
+        self.backend.setCurrentText('CPU')
+        self.plane.setCurrentText('XZ' if s['kind']=='xz_section' else 'XY')
+        self.overlay.setChecked(s['kind']=='xy_accumulation')
+        self.level.setValue(s.get('logical_row',s.get('layer',s.get('layer_stop',1)-1)))
+        self.view_mode.setCurrentText(config['visual']['view'])
+        self.show_numbers.setChecked(config['visual']['show_numbers'])
+        self.show_grid.setChecked(config['visual']['show_grid'])
+        self.timer.stop()
+        self.render()
+        if self.triangular_configuration()!=config:
+            raise ValueError('Configuration could not be reproduced by the GUI')
+
+    def load_triangular_configuration(self):
+        from triangular_export import load_configuration
+        path, _ = QFileDialog.getOpenFileName(self, 'Load triangular configuration', '', 'JSON (*.json)')
+        if path:
+            try:
+                self.apply_triangular_configuration(load_configuration(path))
+            except Exception as exc:
+                QMessageBox.warning(self, 'Triangular configuration', str(exc))
 
     def save_png(self):
         if self.current_image is None:
@@ -2886,6 +3084,12 @@ class MainWindow(QMainWindow):
                 "The placement comparison is still stopping. Wait and close again.",
             )
             return
+        job = getattr(self, '_triangular_job', None)
+        if job is not None:
+            job.cancel()
+            # The bounded generator owns no worker/thread. Resume it to close
+            # its file handle and publish cancellation before destroying Qt objects.
+            self.advance_triangular_export()
         if (
             self.scan_tab is not None
             and self.scan_tab.thread

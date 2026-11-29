@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pga:candidate:triangular-provenance-1.0",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "pga.triangular.provenance/1.0"
+    },
+    "schema_status": {
+      "enum": [
+        "candidate",
+        "approved"
+      ]
+    },
+    "software": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "application_version": {
+              "type": "string"
+            },
+            "prototype": {
+              "const": true
+            },
+            "prototype_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "application_version",
+            "prototype",
+            "prototype_sha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "application_version": {
+              "type": "string"
+            },
+            "prototype": {
+              "const": false
+            }
+          },
+          "required": [
+            "application_version",
+            "prototype"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dirty": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "loaded_code_identity": {
+          "const": "not_verified"
+        }
+      },
+      "required": [
+        "commit",
+        "dirty",
+        "files",
+        "loaded_code_identity"
+      ],
+      "additionalProperties": false
+    },
+    "configuration_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "domain": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "const": "odd_half_width_nearest_half_up/2"
+        },
+        "coordinate_convention": {
+          "const": "u2_centered/1"
+        },
+        "widths": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1
+        },
+        "offsets": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2
+        },
+        "N": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "T": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "volume_integer_interval": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "expected_observations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "revision",
+        "coordinate_convention",
+        "widths",
+        "offsets",
+        "N",
+        "T",
+        "volume_integer_interval",
+        "expected_observations"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "backend_requested": {
+          "const": "CPU"
+        },
+        "backend_effective": {
+          "enum": [
+            "CPU",
+            null
+          ]
+        },
+        "backend_evidence": {
+          "type": "string"
+        },
+        "strategy": {
+          "enum": [
+            "integral",
+            "blocked",
+            "streaming",
+            null
+          ]
+        },
+        "block_layers": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "resource_policy": {
+          "type": "object",
+          "properties": {
+            "memory_budget_mb": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "memory_available_fraction": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "max_volume": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "memory_budget_mb",
+            "memory_available_fraction",
+            "max_volume"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "backend_requested",
+        "backend_effective",
+        "backend_evidence",
+        "strategy",
+        "block_layers",
+        "resource_policy"
+      ],
+      "additionalProperties": false
+    },
+    "definitions": {
+      "const": "pga.compact-metrics/14GB-1"
+    },
+    "status": {
+      "enum": [
+        "running",
+        "completed",
+        "partial",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "timestamps": {
+      "type": "object",
+      "properties": {
+        "started": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "started",
+        "completed"
+      ],
+      "additionalProperties": false
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+$"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "status": {
+                "enum": [
+                  "complete",
+                  "partial"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path",
+              "size",
+              "sha256",
+              "status",
+              "required"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+$"
+              },
+              "size": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "status": {
+                "enum": [
+                  "missing",
+                  "invalid"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path",
+              "size",
+              "sha256",
+              "status",
+              "required"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 0
+    },
+    "observations_written": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 0
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "numpy": {
+          "type": "string"
+        },
+        "qt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "platform": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "python",
+        "numpy",
+        "qt",
+        "platform"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "schema_status",
+    "software",
+    "source",
+    "configuration_id",
+    "domain",
+    "execution",
+    "definitions",
+    "status",
+    "timestamps",
+    "artifacts",
+    "observations_written",
+    "limitations",
+    "environment"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "artifacts": {
+          "minItems": 3,
+          "items": {
+            "oneOf": [
+              {
+                "properties": {
+                  "required": {
+                    "const": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "required": {
+                    "const": true
+                  },
+                  "status": {
+                    "const": "complete"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "enum": [
+            "running",
+            "partial",
+            "failed",
+            "cancelled"
+          ]
+        }
+      }
+    }
+  ]
+}

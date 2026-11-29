@@ -1,0 +1,216 @@
+{
+  "schema": "pga.triangular.csv-tables/1.0",
+  "status": "candidate",
+  "encoding": "UTF-8 without BOM",
+  "delimiter": ";",
+  "lineterminator": "LF",
+  "float_format": ".17g finite binary64",
+  "boolean_format": "0 or 1",
+  "null_token": "",
+  "tables": {
+    "xy_layer": [
+      {
+        "name": "compact_index",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "planar valid-cell index"
+      },
+      {
+        "name": "row",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "zero-based logical row"
+      },
+      {
+        "name": "local_column",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "zero-based valid-row column"
+      },
+      {
+        "name": "x",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "centered unit-cell coordinate"
+      },
+      {
+        "name": "u2",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "twice x"
+      },
+      {
+        "name": "layer",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "zero-based k"
+      },
+      {
+        "name": "global_index",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "k*N+compact_index"
+      },
+      {
+        "name": "integer",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "exact signed int64 n"
+      },
+      {
+        "name": "selected",
+        "type": "boolean01",
+        "nullable": false,
+        "meaning": "existing Boolean predicate"
+      },
+      {
+        "name": "scalar_value",
+        "type": "float64",
+        "nullable": true,
+        "meaning": "current scalar mode only"
+      },
+      {
+        "name": "hits",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "Boolean count"
+      },
+      {
+        "name": "frequency",
+        "type": "float64",
+        "nullable": false,
+        "meaning": "hits/selected layer count"
+      }
+    ],
+    "xy_accumulation": [
+      {
+        "name": "compact_index",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "planar valid-cell index"
+      },
+      {
+        "name": "row",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "zero-based logical row"
+      },
+      {
+        "name": "local_column",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "zero-based valid-row column"
+      },
+      {
+        "name": "x",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "centered unit-cell coordinate"
+      },
+      {
+        "name": "u2",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "twice x"
+      },
+      {
+        "name": "base_integer",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "n at layer_start, qualified base of a progression"
+      },
+      {
+        "name": "step",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "N; arithmetic progression step"
+      },
+      {
+        "name": "hits",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "Boolean count"
+      },
+      {
+        "name": "frequency",
+        "type": "float64",
+        "nullable": false,
+        "meaning": "hits/selected layer count"
+      }
+    ],
+    "xz_section": [
+      {
+        "name": "compact_index",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "planar valid-cell index"
+      },
+      {
+        "name": "row",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "zero-based logical row"
+      },
+      {
+        "name": "local_column",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "zero-based valid-row column"
+      },
+      {
+        "name": "x",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "centered unit-cell coordinate"
+      },
+      {
+        "name": "u2",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "twice x"
+      },
+      {
+        "name": "layer",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "zero-based k"
+      },
+      {
+        "name": "global_index",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "k*N+compact_index"
+      },
+      {
+        "name": "integer",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "exact signed int64 n"
+      },
+      {
+        "name": "selected",
+        "type": "boolean01",
+        "nullable": false,
+        "meaning": "existing Boolean predicate"
+      },
+      {
+        "name": "scalar_value",
+        "type": "float64",
+        "nullable": true,
+        "meaning": "current scalar mode only"
+      },
+      {
+        "name": "hits",
+        "type": "integer",
+        "nullable": false,
+        "meaning": "Boolean count"
+      },
+      {
+        "name": "frequency",
+        "type": "float64",
+        "nullable": false,
+        "meaning": "hits/selected layer count"
+      }
+    ]
+  }
+}

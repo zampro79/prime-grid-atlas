@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pga:candidate:triangular-configuration-1.0",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "pga.triangular.configuration/1.0"
+    },
+    "schema_status": {
+      "enum": [
+        "candidate",
+        "approved"
+      ]
+    },
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "Triangular"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807,
+          "not": {
+            "multipleOf": 2
+          }
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "z": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "start": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "placement": {
+          "const": "Linear"
+        },
+        "revision": {
+          "const": "odd_half_width_nearest_half_up/2"
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y",
+        "z",
+        "start",
+        "placement",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "arithmetic": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "Primes",
+            "Multiples of k",
+            "Semiprimes",
+            "Prime powers",
+            "Square-free numbers",
+            "Twin primes",
+            "Sophie Germain primes",
+            "Safe primes",
+            "Coprimes with N",
+            "Residues modulo N",
+            "Divisor count τ(n)",
+            "Möbius μ(n)",
+            "GCD with N"
+          ]
+        },
+        "parameter": {
+          "type": "integer",
+          "minimum": -9223372036854775807,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "mode",
+        "parameter"
+      ],
+      "additionalProperties": false
+    },
+    "selection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "xy_layer"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "layer"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "xy_accumulation"
+            },
+            "layer_start": {
+              "const": 0
+            },
+            "layer_stop": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "kind",
+            "layer_start",
+            "layer_stop"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "xz_section"
+            },
+            "logical_row": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "logical_row"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "processing": {
+      "type": "object",
+      "properties": {
+        "backend_requested": {
+          "const": "CPU"
+        },
+        "strategy": {
+          "enum": [
+            "integral",
+            "blocked",
+            "streaming",
+            null
+          ]
+        },
+        "block_layers": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "backend_requested",
+        "strategy",
+        "block_layers"
+      ],
+      "additionalProperties": false
+    },
+    "visual": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "enum": [
+            "Classic",
+            "Heatmap",
+            "Normalized heatmap"
+          ]
+        },
+        "show_numbers": {
+          "type": "boolean"
+        },
+        "show_grid": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "view",
+        "show_numbers",
+        "show_grid"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "schema_status",
+    "geometry",
+    "arithmetic",
+    "selection",
+    "processing",
+    "visual"
+  ],
+  "additionalProperties": false
+}
