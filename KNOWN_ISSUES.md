@@ -1,4 +1,10 @@
-# Known Issues — Prime Grid Atlas 1.1.0
+# Known Issues — 1.1.0 baseline and planned 1.2.0 candidate
+
+The application still reports 1.1.0. Planned 1.2.0 is not published. For that
+candidate the author conditionally accepted R08-08 **HIGH/OPEN**, accepted the
+general memory-budget risk as an **OPEN documented limitation**, and approved
+documentary handling of J-UI-001. Acceptance does not close or downgrade risks,
+certify universal stability or authorize publication.
 
 ## R08-08 — Intermittent native crash
 
@@ -51,3 +57,38 @@ remain unchanged. Preparatory bab02ccf/runtime 1.0.0 images are preserved outsid
 the public tree and are not 1.1.0 screenshots.
 The diagnostic observation that `ModuleScanTab.thread` shadows `QObject.thread()`
 is not a demonstrated cause of R08-08; that attribute has not been changed.
+
+## Candidate memory and lifecycle qualifications
+
+The identified ScanWorker destruction race in the later GCR cycle was corrected
+by waiting for native thread cleanup before deferred thread/Python reference
+release. There is no discriminating evidence that this was the original R08-08.
+Twenty-four targeted STEP 14J processes completed without a crash; non-reproduction
+is not resolution, a probability estimate or proof the original risk is test-only.
+
+T14-GUI-MEM-01 is **CLOSED only for eager tooltip allocation**. On-demand tooltip
+generation, mapping-temporary accounting and scalar-XZ layer-release fixes do not
+close the general memory risk. Operation estimates are not a cap on process RSS;
+metadata, cache/sieve, simultaneous phases, native GUI allocations and concurrency
+are not universally reserved. A range-valid large configuration can still be
+refused, slow down, fail or be terminated under pressure. No universal safe
+dimensional limit is certified. Start and arithmetic mode also affect cost.
+
+Use sequential operations, retain completed settings/results, monitor resources
+and inspect every interrupted bundle. A `running`, `failed`, `cancelled` or partial
+export is not a completed scientific result. A hash identifies bytes, not the
+truth of arithmetic classification. Repeat and verify interrupted work before
+drawing conclusions; no certified R08-08 workaround is available.
+
+## J-UI-001 — Generic controls in Triangular
+
+Gradient, Local entropy and FFT 2D remain offered in the generic view selector,
+but selecting one for Triangular restores Classic with a status message. GPU
+selection restores CPU with the CPU-only label. An incompatible preset leaves
+the configuration unchanged with a message. Triangular 3D, scan, FFT export and
+placement-comparison actions are disabled. This is a nonblocking clarity issue:
+no unsupported triangular result was produced in the observed paths, but a user
+can misunderstand the effective view after a rejected request. Read the actual
+control values and provenance. The author approved this documentary treatment;
+no further GUI correction is implied. See the
+[supported capability matrix](doc/triangular_geometry.md#capability-matrix-and-validation-scope).

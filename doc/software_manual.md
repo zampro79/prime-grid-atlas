@@ -1,4 +1,10 @@
-# Prime Grid Atlas v1.1.0 — Software manual
+# Prime Grid Atlas — Software manual
+
+Published baseline and current application label: **1.1.0**. This manual also
+documents the validated candidate for **planned 1.2.0 MINOR**, not a published
+release. Read the [triangular guide](triangular_geometry.md) for its complete
+mathematics, thirteen modes, compact metrics, GUI procedure, bundle formats,
+examples and capability matrix. The historical Italian original remains unchanged.
 
 [Italian original](software_manual.it.md)
 
@@ -6,7 +12,7 @@ This English translation includes owner-approved clarifications following the sc
 
 ## 1. Purpose
 
-Prime Grid Atlas is an interactive environment for exploring modular embeddings, primality masks and coprime structures. Build `1.1.0` is in release preparation; the original release remains `1.0.0`. It uses:
+Prime Grid Atlas is an interactive environment for exploring modular embeddings, primality masks and coprime structures. Published `1.1.0` is the current label; `1.0.0` remains the first official release. The triangular functional candidate is documented without changing that runtime label. It uses:
 
 - PySide6 for the tabbed interface;
 - NumPy as the required numerical backend;
@@ -14,7 +20,9 @@ Prime Grid Atlas is an interactive environment for exploring modular embeddings,
 - PyQtGraph/OpenGL for the 3D view;
 - Matplotlib for scientific exports.
 
-The program is an experimental mathematics tool. It does not generate prime numbers or prove new laws of their distribution.
+The program is an experimental mathematics tool using existing prime masks and
+arithmetic predicates. It does not establish a new prime-generating formula or
+prove laws of prime distribution.
 
 ## 2. Installation
 
@@ -42,7 +50,8 @@ Check CuPy:
 python -c "import cupy as cp; a=cp.arange(1000); print(cp.sqrt(a).sum()); print(cp.fft.fft(a).shape)"
 ```
 
-If CUDA is unavailable, the program automatically continues with NumPy.
+The existing rectangular backend can continue with NumPy if CUDA is unavailable.
+Triangular is CPU-only; triangular CUDA is deferred, not a GPU fallback result.
 
 ## 3. Interface structure
 
@@ -57,6 +66,13 @@ The application uses a single window with permanent tabs or tabs created when ne
 ## 4. Grid configuration
 
 ### Dimensions
+
+Choose **Geometry** explicitly. The formula below and `Lock aspect ratio` apply
+to **Rectangular**. In **Triangular**, X must be positive odd, Y/Z are independent,
+and the ratio lock is disabled. Choose odd X before switching geometry. An even X
+entered afterwards invalidates/clears the old result, leaves a neutral canvas
+and disables Draw; correcting X restores validity. Do not round even X yourself
+and assume the configuration is unchanged.
 
 The `X`, `Y` and `Z` controls define the discrete volume. With `Linear` placement:
 
@@ -115,9 +131,17 @@ Arithmetic fields are not reduced to binary masks:
 
 The FFT of residues, τ, μ and GCD operates on the centered scalar field. Other modes continue to use the binary presence/absence spectrum, preserving the historical v160 definition.
 
+That FFT capability is **Rectangular only**. All thirteen predicates also work
+on the triangular valid domain, with their parameters, signed-input conventions
+and scalar/Boolean distinction specified in the
+[mode table](triangular_geometry.md#the-thirteen-arithmetic-modes).
+
 Modes requiring factorization are more expensive than the prime mask. For interactive exploration, begin with moderate volumes and increase dimensions after checking execution times.
 
 ### Placement
+
+The following alternatives are Rectangular capabilities. Triangular offers only
+Linear; unavailable placements are not alternative triangular embeddings.
 
 - `Linear`: preserves modular arithmetic progressions and the interpretation of columns modulo \(XY\).
 - `Spiral inward`: on each XY plane, starts at the upper-left corner, follows the boundary clockwise and proceeds toward the center. The next Z plane restarts at the boundary and continues the numbering.
@@ -138,11 +162,18 @@ Nonlinear placements are distinct geometric experiments. Orthogonal accumulation
 
 ### Placement comparison
 
+This comparison is Rectangular only; the triangular action is disabled.
+
 `Compare placements` opens a tab that recalculates the current configuration with every placement. `Linear` is labeled `Protocol-valid`; the others are labeled `Exploratory`. The comparison uses geometric quantities compatible across embeddings: density, local and global entropy, edge density and four FFT metrics. `distance_from_linear` is the unstandardized Euclidean distance across these eight metrics and should be read as a descriptive indicator, not statistical significance.
 
 Calculation proceeds one placement at a time, displays progress and can be cancelled. `Export CSV` saves the table and a `.config.json` sidecar containing version, dimensions, mode, parameters, Start, plane, level, accumulation and scientific configuration.
 
 ## 5. Projections and navigation
+
+The legacy table below describes Rectangular. Triangular supports XY layer or
+prefix accumulation, and XZ at a fixed logical row only. For XZ, Level chooses
+that logical row and the image rows run over Z; it is not an accumulation over Y.
+Triangular YZ is unavailable. See the [mapping and sections](triangular_geometry.md#linear-mapping-and-sections).
 
 - `XY`: depth along Z and modular step \(XY\);
 - `XZ`: depth along Y and step X;
@@ -162,6 +193,13 @@ Controls:
 
 ## 6. 2D views
 
+For Triangular, only Classic, Heatmap and Normalized heatmap are supported.
+Generic unsupported view choices return to Classic with a status message; GPU
+returns to CPU with its label (J-UI-001). An incompatible preset leaves the
+configuration unchanged. Read effective control values and exported provenance.
+Scalar colour is the current layer, not a sum of scalar values; accumulated CSV
+contains Boolean hits/frequencies. The richer legacy views below are Rectangular.
+
 - `Classic`;
 - `Heatmap`;
 - `Normalized heatmap`;
@@ -173,6 +211,10 @@ Controls:
 `Numbers` and `Grid` control vector overlays. Numeric labels are created up to `Maximum text labels` (12,000 by default) to avoid an excessive number of graphics objects.
 
 ## 7. CPU/GPU backend
+
+Auto/GPU routing below concerns the established Rectangular path. Triangular
+always computes on CPU; its GPU selector is rejected/restored, not evidence of
+triangular GPU execution. Real CUDA equivalence was not validated by these audits.
 
 ### Auto
 
@@ -210,6 +252,9 @@ A CUDA 12.x runtime supplied by `cupy-cuda12x` can work with a driver exposing a
 
 ## 8. FFT
 
+Rectangular only. Triangular FFT, FFT export and spatial/spectral metrics are not
+implemented; no triangular spectrum is generated by selecting a generic FFT view.
+
 `FFT 2D` is available directly in `View type` and uses the grid area. The button with the same name is a shortcut for selecting this view. Numbers and grid lines are hidden in this mode because pixels represent frequencies rather than integer cells. The program:
 
 1. converts masks and overlays to presence/absence; residues, τ, μ and GCD retain their scalar values;
@@ -228,6 +273,9 @@ Metrics:
 The main metrics appear in the status bar. `Save FFT` exports the spectrum as PNG. The transform uses CuPy when the selected GPU backend is active and the configured threshold is exceeded, with NumPy fallback.
 
 ## 9. 3D view
+
+Rectangular only. Cartesian/spherical transforms below do not implement a
+triangular 3D domain, and the triangular 3D action is disabled.
 
 The 3D tab uses OpenGL. Options and controls:
 
@@ -255,6 +303,9 @@ The current FFT still refers to the unwrapped rectangular map; it is not yet a s
 For safety, visualization is subsampled to `Maximum 3D points` (two million by default). Point size is also configurable.
 
 ## 10. Module scan
+
+Rectangular only. Triangular parameter scans and random-baseline/spatial score
+pipelines are not implemented or implied by the triangle's compact metrics.
 
 The Module scan tab explores X and Y ranges at fixed Z. The scan runs in a worker separate from the GUI. Progress updates are delivered through queued Qt slots in the main thread; the grid is temporarily frozen to prevent repainting or backend changes concurrent with the worker. Closing the application during a scan requests a stop; the window remains open if the current numerical step has not finished, avoiding destruction of a running thread.
 
@@ -305,6 +356,19 @@ Interactive and exported heatmaps use the same `viridis` palette, the same linea
 
 ## 11. Configuration
 
+The global Configuration profile below is distinct from a triangular experiment
+configuration. On Grid, the new **Save triangular configuration** and **Load
+triangular configuration** Actions use the separate `pga.triangular.configuration/1.0`
+contract. GUI range violations and headless-only accumulation strategies are
+explicitly refused; GUI accumulation uses streaming/block_layers=1.
+
+Use **Export triangular bundle** for numeric CSV, configuration, approved metrics,
+manifest and optional associated viewport PNG. It creates a new unique directory
+under the chosen parent; Cancel or application close preserves incomplete status.
+The existing **Save PNG** remains an illustrative viewport path, not a substitute
+for a numeric triangular bundle. See the
+[bundle contract and replay procedure](triangular_geometry.md#native-bundles-schemas-and-integrity).
+
 This tab applies parameters without restarting the program. `Reset defaults` restores the numerical values validated in v170; `Load JSON` and `Save JSON` load and save profiles. If `prime_atlas_config.json` exists in the application directory, it is loaded automatically at startup.
 
 Parameters are logically divided into:
@@ -318,6 +382,14 @@ The maximum batch PNG side setting (`export_max_side`) is currently not enforced
 Changing a scientific parameter legitimately changes analytical images and scores. Use the same JSON profile when comparing two scans. The tab is disabled by a scan, but scan and placement-comparison tabs share process-wide configuration, backend and caches without a global job lock. Completion of one can re-enable controls while another is active. Run these analyses sequentially and keep the configuration fixed until completion; disabling the tab is not a guarantee of isolated execution.
 
 ## 12. Implemented metric definitions
+
+The legacy spatial/score definitions below concern Rectangular. Triangular
+supports the [compact XY counts, hit histogram entropy, row densities and gcd
+conditional occupancies](triangular_geometry.md#approved-compact-scientific-metrics)
+with denominator N and analyzed layer count L, plus phi(N)/N, omega(N), tau(N).
+Outside-mask cells never enter statistics. XZ exports only selected count/density;
+unsupported/deferred/undefined/not-applicable metrics are labelled without fake
+zero values. No triangular local/spatial/FFT/random score is introduced.
 
 ### Local entropy
 
@@ -360,6 +432,14 @@ S=B_{obs}-\overline{B}_{random}.
 \]
 
 ## 13. Limitations
+
+For planned 1.2.0, the author conditionally accepted R08-08 HIGH/OPEN and the OPEN
+general memory-budget limitation, and approved the J-UI-001 documentation note.
+The specific eager-tooltip defect is CLOSED, not the general memory risk. Save
+settings/results, run operations sequentially and verify completion/files/hashes
+after interruption. There is no universal safe dimension, RSS cap, crash-free or
+OOM-free guarantee. Acceptance does not authorize publication; read
+[Known Issues](../KNOWN_ISSUES.md) and the [candidate guide](triangular_geometry.md).
 
 - Current baselines are exploratory and default to 12 trials.
 - Confidence intervals and p-values are not yet produced automatically.

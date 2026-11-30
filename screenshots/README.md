@@ -1,5 +1,28 @@
 # Release screenshots
 
+## Planned 1.2.0 candidate, runtime 1.1.0
+
+Two actual **Qt offscreen** captures from the final validated STEP 14I-B source
+are reused unchanged; no mockup, retouching or new real-display author test is
+claimed. The GUI source SHA-256 is
+`b8b9cd819117c8603f0a56c3cd8082e135331458763f5df6ea62e02d5be0305e`,
+byte-identical to functional candidate
+`c755c1095862cd23bea850275ae78b435c0773b0`. That later checkpoint identifies
+equivalent source, not a contemporaneous capture commit. Capture time is not
+invented. Runtime/window title remains 1.1.0; 1.2.0 is not published.
+
+| File | Actual configuration and interpretation |
+|---|---|
+| [triangular-candidate-xy.png](triangular-candidate-xy.png) | X19,Y10,Z8,Start1,Primes,unused parameter2,Linear,XY layer0,overlay off,Classic,Numbers/Grid on,effective CPU. N100,25selected primes in the displayed first layer. Export/configuration Actions are visible. |
+| [triangular-candidate-invalid.png](triangular-candidate-invalid.png) | X18,Y10,Z8: intentionally invalid even-X state, settings validation and neutral canvas; no numerical result is asserted for this configuration. |
+
+Both files are 1280×720 actual window captures. Viewport crop/zoom and platform
+fonts affect pixels. These are illustrative interface records, not an export of
+the underlying numerical observations. Full contracts and separately parameterized
+numerical examples are in the [triangular guide](../doc/triangular_geometry.md).
+The Z100 example there is not the Z8 capture. Existing source-S 1.1.0 assets below
+and their native manifests/datasets remain unchanged.
+
 ## 1.1.0 preparation
 
 The approved source-S material is integrated under
@@ -21,7 +44,8 @@ Preparatory bab02ccf/runtime 1.0.0 images remain unchanged in approved backups
 and a dedicated local preservation directory outside the public tree. The
 [historical prototype gallery](../history/celle_primi_v0.10/gallery.html) contains
 four contemporary captures of Celle Primi, not original 2025 screenshots.
-Publication remains pending and requires a complete-distribution privacy check.
+Candidate 1.2.0 publication remains pending and requires a complete-distribution
+privacy check; the source-S 1.1.0 evidence retains its original identity.
 
 ## Preserved historical exclusions
 

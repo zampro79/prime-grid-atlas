@@ -1,6 +1,12 @@
 # Prime Grid Atlas
 
-**1.1.0 — Integrity, Reproducibility & Reliability Update**
+**Published baseline: 1.1.0. Documentation for the planned 1.2.0 MINOR candidate.**
+
+The functional candidate adds a compact triangular geometry alongside the
+rectangular laboratory. Its application version remains **1.1.0** until a
+separately authorized release step; **1.2.0 is not published**. The
+[triangular guide](doc/triangular_geometry.md) specifies its mathematics, modes,
+metrics, controls, export contracts, examples and capability matrix.
 
 Original author: **zampro79**.
 
@@ -60,6 +66,17 @@ The first implementation was Celle Primi — livelli Z (V0.10), a small Python/T
 
 ## Features
 
+- **Rectangular:** the existing XY/XZ/YZ, fourteen placements, scan, FFT,
+  randomized controls and 3D paths remain available under their known limits.
+- **Triangular candidate:** odd positive X, independent Y/Z, compact valid cells,
+  CPU/Linear, thirteen arithmetic modes, XY layers/accumulated hits/frequencies
+  and fixed logical-row XZ sections. No triangular YZ, CUDA, alternate placement,
+  scan, FFT, random/spatial metrics or 3D is implemented.
+- Separate triangular CSV/configuration/metrics/provenance bundles and paired
+  illustrative viewport PNGs; namespace 1.0 is distinct from application SemVer.
+
+The following established rectangular features are preserved:
+
 - Prime families, coprime and arithmetic controls, residues, divisor counts,
   Möbius values and GCD diagnostics.
 - XY/XZ/YZ slices, accumulated hit maps, gradients, entropy and 2D FFT.
@@ -70,7 +87,7 @@ The first implementation was Celle Primi — livelli Z (V0.10), a small Python/T
 
 ## Mathematical framework
 
-For zero-based coordinates, Linear placement uses
+For **Rectangular** zero-based coordinates, Linear placement uses
 `n(x,y,z) = Start + x + X*y + X*Y*z`, with arrays shaped `(Z,Y,X)`.
 
 | Plane | Step along the accumulated axis | Matrix shape |
@@ -84,6 +101,12 @@ primes dividing the step require separate treatment. The application random
 control fixes occupancy, randomizes positions over the full plane and resamples
 positive hits with replacement. It is not coprime-conditioned or exact-histogram.
 See [RESEARCH.md](RESEARCH.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for details.
+
+For **Triangular**, nearest-half-up odd row widths define capacity `N=sum(widths)`;
+the total is `T=Z*N`. Linear mapping is `Start + k*N + row_offset[r] + c` over
+valid cells only. Canvas padding is excluded from all scientific denominators.
+Natural `X=2*Y-1` has `N=Y*Y`; generalized X and Y remain independent. See the
+[canonical formula and degenerate cases](doc/triangular_geometry.md#canonical-valid-domain).
 
 ## Installation
 
@@ -110,6 +133,14 @@ Begin with a small grid and select **CPU**. Record dimensions, Start, mode and
 parameter, placement and parameter, plane, depth, overlay and the complete
 configuration. Keep native exports and sidecars together in a new output directory.
 The [software manual](doc/software_manual.md) describes the interface.
+
+For the triangular candidate, enter an odd X, choose Geometry → Triangular,
+then independent Y/Z and CPU. Supported views are Classic, Heatmap and Normalized
+heatmap. Generic unsupported view/GPU choices are refused/restored with a status
+message or CPU-only label (J-UI-001); read the effective controls and provenance.
+Use the three triangular export/configuration Actions after drawing a valid
+current result. The [worked examples](doc/triangular_geometry.md#small-reproducible-examples)
+write only to fresh temporary directories.
 
 ## Reproducible examples
 
@@ -157,7 +188,27 @@ bin-dependent entropy temporaries. Available memory, mapped cgroup headroom and
 optional POSIX limits constrain admission where observable. This is not a
 reservation or universal upper bound; see [memory policy](ARCHITECTURE.md#preventive-memory-policy).
 
+The author accepted the general memory risk as an **OPEN documented limitation**
+for planned 1.2.0, without universal RSS/OOM-free/thread-safety guarantees. The
+specific eager-tooltip defect is CLOSED; it does not close the general risk.
+Run operations sequentially, increase requests cautiously and verify interrupted
+exports. Large Start/mode values can matter as much as grid size.
+
 ## Validation
+
+For the functional triangular candidate, STEP 14J recorded 254 tests (253 passed,
+one expected CUDA skip); repeated 474 datasets/820,209 comparisons/474 roundtrips;
+and new 67 geometric plus 130 arithmetic configurations, 390 datasets and
+1,431,684 additional comparisons across the stated categories. Rectangular
+comparisons covered 2,184 projections and 34 metric sets. Twenty-four targeted
+fresh Qt processes observed no crash; this is not universal stability evidence.
+STEP 14J-G standard-validated four Draft 2020-12 schemas and 5,555 JSON documents;
+the separate CSV descriptor checks covered 1,842 datasets/261,893 rows. These
+campaigns overlap and must not be added as unique scientific observations.
+Details and limits are in the [candidate guide](doc/triangular_geometry.md#capability-matrix-and-validation-scope).
+
+The records below describe the preserved **1.1.0 release preparation**, not a
+new claim that those historical studies used triangular functionality.
 
 ```bash
 python -X faulthandler -m unittest discover -s tests -v
@@ -179,6 +230,11 @@ Research I/II outputs without regenerating those studies. The
 [integration checksum index](EDITORIAL_SHA256SUMS) covers the integrated assets
 and updated documents, excluding the index itself; it is not a complete-distribution checksum.
 
+That editorial index belongs to the preserved 1.1.0 integration snapshot. It is
+not a checksum of the new uncommitted candidate documentation. Candidate
+distribution/checksum metadata must be prepared in the separately authorized
+release phase; the historical index is not silently rewritten here.
+
 STEP 10R.6 validated the complete 205-file distribution from documentation
 commit D = 5335d72191458021145c5a6553dd81efc9d3fc67, including full-distribution
 privacy, local links and the current CFF schema. Both existing Linux CPU
@@ -189,6 +245,10 @@ explicitly accepted that residual risk for publication in STEP 10R.9; that
 step did not authorize publication.
 
 ## Known issues
+
+For planned 1.2.0 the author conditionally accepted **R08-08 HIGH/OPEN**, the
+general **OPEN** memory limitation and a documentation note for **J-UI-001**.
+The risks are not closed or downgraded; publication remains unauthorized.
 
 Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md), including R08-08, platform/CUDA limits,
 shared runtime state, export atomicity, memory estimates and incomplete historical

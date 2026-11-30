@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.2.0 candidate — Unreleased, documentation preparation
+
+Planned MINOR release; no release date or DOI assigned. The functional candidate
+still reports application version 1.1.0. Publication and final version/metadata
+updates are reserved for a separately authorized release step.
+
+### Added
+
+- Canonical compact triangular geometry with positive odd X, independent Y/Z,
+  nearest-half-up row widths, exact Linear mapping and valid-cell masks.
+- All thirteen established arithmetic modes on CPU, XY layers/accumulated hits
+  and frequencies, fixed-logical-row XZ sections, and approved compact metrics.
+- Separate namespace-1.0 configuration, CSV, metrics and provenance bundles;
+  optional associated illustrative PNG/visual descriptor; configuration replay.
+- GUI geometry controls, centralized invalid-state handling, compact scientific
+  metric presentation, and triangular export/configuration Actions.
+
+### Improvements and identified corrections
+
+- On-demand tooltips; accounting of both mapping buffers; release of full scalar
+  layers during XZ section construction; progressive 64 KiB export writer.
+- Corrected identified ScanWorker destruction ordering, safe export cancellation
+  and close handling including before the first timer tick, and stale-result
+  protection. These corrections do not establish resolution of R08-08.
+- Responsive sidebar/neutral invalid canvas and explicit completed versus
+  running/failed/cancelled artifact contracts and byte-integrity verification.
+
+### Compatibility and limitations
+
+- Rectangular 1.1.0 formats, placements, backend routing and Research I/II artefacts
+  are preserved. Existing demonstrations retain their original source identity.
+- R08-08 remains HIGH/OPEN; the author conditionally accepted its residual risk.
+  The general memory budget remains OPEN as an accepted documented limitation,
+  not a universal RSS/OOM-free guarantee. T14-GUI-MEM-01 is CLOSED only for tooltips.
+- J-UI-001 is handled by the approved documentation note; generic incompatible
+  choices are refused/restored, with no GUI correction implied by these notes.
+- Triangular CUDA is DEFER; YZ, alternate placement, scan, FFT, random/spatial
+  metrics and 3D are not implemented. No availability date is promised.
+- Finite Linux CPU/offscreen validation is not a mathematical theorem or a
+  guarantee across platforms, native rendering or concurrent jobs.
+
+See the [candidate guide](doc/triangular_geometry.md) for full contracts, examples
+and non-overlapping interpretation of validation campaigns, and
+[Known Issues](KNOWN_ISSUES.md) for precautions. No new Research III result or
+previous-repository integration is part of this candidate documentation.
+
 ## v1.1.0 — Integrity, Reproducibility & Reliability Update
 
 Version DOI: **10.5281/zenodo.24573039**. Author-authorized citation date:

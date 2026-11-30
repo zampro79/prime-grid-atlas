@@ -2,6 +2,59 @@
 
 This describes the inspected implementation, not a proposed reorganization. Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [RESEARCH.md](RESEARCH.md) and the discrepancy register in [BOOTSTRAP_REPORT.md](BOOTSTRAP_REPORT.md). Scientific findings and exact-case evidence remain in [SCIENTIFIC_AUDIT.md](SCIENTIFIC_AUDIT.md).
 
+## Triangular functional candidate
+
+The planned 1.2.0 candidate is `c755c1095862cd23bea850275ae78b435c0773b0`;
+application version remains 1.1.0 and publication is not authorized. The
+[triangular guide](doc/triangular_geometry.md) is the consolidated specification
+for canonical widths/offsets/u2, compact mapping, thirteen predicates, approved
+metric denominators, capability limits and native bundle schemas. The existing
+rectangular flow and module contracts below remain applicable to Rectangular;
+the new path does not apply its spatial/random metrics to a padded triangle.
+
+| Module | Responsibility and consumer contract |
+|---|---|
+| triangular_geometry.py | Immutable valid-cell widths/offsets/N/T, indices and u2; exact odd-half-width nearest-half-up revision; no display or GPU dependency |
+| triangular_mapping.py | CPU Linear integers and existing arithmetic classifications; guards on int64 partners and both mapping buffers |
+| triangular_layers.py | One-layer access, integral/blocked/streaming XY, fixed-row XZ and separate masked canvas adapter |
+| compact_metrics.py / triangular_metrics.py | Exactly N integer hits, histogram/activity/densities, gcd-conditional occupancy, row summaries and phi/omega/tau; not a canvas metric API |
+| triangular_export_schema.py | Strict JSON parser and targeted used-keyword stdlib validator; full JSON Schema conformance is not claimed for this helper |
+| triangular_export.py | Configuration roundtrip, explicit producer APIs, owned compact snapshots, CSV/metric/manifest writer, verification and optional paired visual descriptor |
+| qt_app.MainWindow | Geometry validation, effective-control/source-result consistency, lazy tooltip provider and separate triangular configuration/export Actions |
+
+XY projection uses compact classifications/accumulations for science and only
+then masks/pads for rendering. Fixed-row XZ copies the requested section and
+releases each whole scalar layer before the next. Mapping estimates account for
+the arange input plus its offset-result temporary. The GUI triangle path is CPU;
+accumulation uses streaming/block_layers=1. Headless APIs support all three
+existing strategies; integral computation may explicitly materialize its layer
+range. The writer itself consumes completed owned data and never computes T to
+write N accumulations. CSV buffer/yield interval is 64 KiB; histogram/metric and
+final semantic verification still require compact workspace.
+
+The export GUI advances a cancellable generator with a QTimer/modal progress,
+not a new QThread. Close handles cancellation even before the first timer tick.
+The existing ScanWorker teardown waits for native thread cleanup before deferred
+thread deletion and Python reference release. This preserves the identified GCR
+fix without claiming a cause or resolution for R08-08.
+
+Schemas remain separate from legacy rectangular formats: four Draft 2020-12 JSON
+schemas plus a CSV descriptor in [schemas/triangular_export](schemas/triangular_export).
+Namespace 1.0 and approved contract status do not mean application release 1.2.0.
+Provenance distinguishes native/prototype, running/completed/failed/cancelled,
+observed byte identity and unavailable size/hash. A completed required file needs
+actual presence/size/SHA and valid content; manifest atomic replacement is not a
+multi-file transaction. Source hashes are file observations, with loaded-code
+identity explicitly not_verified. Standard validation in STEP 14J-G used an
+already available external jsonschema 4.26.0; PGA requirements are unchanged.
+
+The open memory risk concerns additional-operation estimates versus total RSS,
+coexisting phases/cache, Python/native allocations and shared-state reservation.
+Lazy tooltips close only T14-GUI-MEM-01's specific eager defect. Read
+[Known Issues](KNOWN_ISSUES.md) and the guide's resource/export limits before
+interpreting performance or completion claims. No triangular CUDA, YZ, spatial
+metrics, FFT, scan, alternate placement or 3D implementation is implied.
+
 ## Application and data flow
 
 ```mermaid

@@ -28,6 +28,19 @@ The [manual](doc/software_manual.md) describes interaction but has known qualifi
 
 ## Core concepts
 
+The functional candidate `c755c1095862cd23bea850275ae78b435c0773b0` adds the
+[compact triangular domain](doc/triangular_geometry.md) without changing the
+published application label 1.1.0. Planned 1.2.0 MINOR is not published. Its odd-X,
+independent Y/Z, CPU/Linear scope has separate metrics/export contracts and no
+triangular random/spatial/FFT/3D/scan features. The table and rectangular formulas
+below describe the established rectangular path; do not apply `XYZ`, `XY` steps
+or its random baselines to the triangular valid domain `N=sum(row widths)`.
+
+The author accepted R08-08 HIGH/OPEN conditionally, the OPEN general memory
+limitation and documentary handling of J-UI-001 for planned 1.2.0. Those decisions
+do not close risks or authorize publication. Research I/II and historical evidence
+remain immutable; Research III is separate and not completed by these features.
+
 | Concept | Current meaning |
 |---|---|
 | Volume | Consecutive int64 integers in an array of shape `(Z,Y,X)`, plus a Boolean selection of the same shape |
