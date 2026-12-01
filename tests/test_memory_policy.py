@@ -88,7 +88,7 @@ class PreReleaseResourceTests(unittest.TestCase):
                         metrics.local_entropy_grid([0] * 36, 9, 4, bins)
                         kernel.assert_called_once()
 
-    def test_render_refusal_precedes_projection_and_preserves_snapshot(self):
+    def test_render_refusal_precedes_projection_and_detaches_current_snapshot(self):
         from PySide6.QtWidgets import QApplication
         import qt_app as q
         app = QApplication.instance() or QApplication([])
@@ -108,8 +108,11 @@ class PreReleaseResourceTests(unittest.TestCase):
                 window.render()
             heavy.assert_not_called()
             warning.assert_called_once()
-            self.assertIs(window.current_data, data)
-            self.assertIs(window._render_provenance, snapshot)
+            self.assertIsNone(window.current_data)
+            self.assertIsNone(window._render_provenance)
+            self.assertTrue(window.image_view._item.pixmap().isNull())
+            self.assertEqual(data["proj_x"], 4)
+            self.assertEqual(snapshot["configuration"]["grid"]["x"], 4)
         finally:
             window.timer.stop()
             window.close()

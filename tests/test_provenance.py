@@ -361,15 +361,10 @@ class FFTTemporalProvenanceTests(unittest.TestCase):
                     qt_app.QFileDialog, "getSaveFileName", return_value=(str(first), "")
                 ):
                     window.save_fft()
-                before = json.loads(manifest_sidecar_path(first).read_text())
-                self.assertEqual(
-                    before["configuration"]["effective"]["current_data_source"]["grid"]["x"],
-                    3,
-                )
-                self.assertEqual(
-                    before["configuration"]["requested"]["current_widgets_at_export"]["grid"]["x"],
-                    4,
-                )
+                self.assertFalse(first.exists())
+                self.assertFalse(manifest_sidecar_path(first).exists())
+                self.assertIsNone(window.current_data)
+                self.assertTrue(window.image_view._item.pixmap().isNull())
 
                 window.render()
                 second = Path(directory) / "fft.after.png"
@@ -419,7 +414,7 @@ class RenderExportConsistencyTests(unittest.TestCase):
         reset_config()
         clear_volume_cache()
 
-    def test_r08_01_late_budget_refusal_preserves_data_and_png_snapshot(self):
+    def test_r08_01_late_budget_refusal_detaches_data_and_blocks_png(self):
         from app_config import AppConfig, set_config
         import qt_app
         w = self.window
@@ -431,16 +426,19 @@ class RenderExportConsistencyTests(unittest.TestCase):
         with patch.object(qt_app.QMessageBox, "warning") as warning:
             w.render()
         warning.assert_called_once()
-        self.assertIs(w.current_data, old_data)
-        self.assertIs(w.current_image, old_image)
-        self.assertIs(w._render_provenance, old_snapshot)
+        self.assertIsNone(w.current_data)
+        self.assertIsNone(w.current_image)
+        self.assertIsNone(w._render_provenance)
+        self.assertTrue(w.image_view._item.pixmap().isNull())
         self.assertEqual(w.config().x, 100)
+        self.assertEqual(old_snapshot["configuration"]["grid"]["x"], 4)
+        self.assertEqual(old_data["proj_x"], 4)
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)/"previous.png"
-            with patch.object(qt_app.QFileDialog, "getSaveFileName", return_value=(str(output), "")):
+            with patch.object(qt_app.QFileDialog, "getSaveFileName") as chooser:
                 w.save_png()
-            manifest = json.loads(manifest_sidecar_path(output).read_text())
-            self.assertEqual(manifest["configuration"]["effective"]["grid"]["x"], 4)
+            chooser.assert_not_called()
+            self.assertFalse(output.exists())
 
     def test_r08_02_comparison_export_uses_run_profile(self):
         import qt_app
@@ -504,7 +502,7 @@ class RenderExportConsistencyTests(unittest.TestCase):
             w.render()
         self.assertIsNone(w.current_data)
         self.assertIsNone(w.current_image)
-        self.assertFalse(hasattr(w, "_render_provenance"))
+        self.assertIsNone(getattr(w, "_render_provenance", None))
         set_config(AppConfig())
         w.set_dims(4, 4, 2)
         w.timer.stop()
@@ -513,7 +511,7 @@ class RenderExportConsistencyTests(unittest.TestCase):
                 w.render()
             self.assertIsNone(w.current_data)
             self.assertIsNone(w.current_image)
-            self.assertFalse(hasattr(w, "_render_provenance"))
+            self.assertIsNone(getattr(w, "_render_provenance", None))
         with patch.object(qt_app.QFileDialog, "getSaveFileName") as chooser:
             w.save_png()
             w.save_fft()
@@ -535,9 +533,11 @@ class RenderExportConsistencyTests(unittest.TestCase):
              patch.object(qt_app, "projection") as projection:
             w.render()
         projection.assert_not_called()
-        self.assertIs(w.current_data, old_data)
-        self.assertIs(w._render_provenance, old_snapshot)
-        self.assertEqual(w.image_view._item.pixmap().toImage(), before)
+        self.assertIsNone(w.current_data)
+        self.assertIsNone(w._render_provenance)
+        self.assertTrue(w.image_view._item.pixmap().isNull())
+        self.assertEqual(old_data["proj_x"], 4)
+        self.assertEqual(old_snapshot["configuration"]["grid"]["x"], 4)
         with patch.object(qt_app, "utc_now", side_effect=["2026-11-26T18:00:00Z", "2026-11-26T18:00:01Z"]):
             w.render()
         self.assertEqual(w.current_data["proj_x"], 6)
@@ -545,7 +545,7 @@ class RenderExportConsistencyTests(unittest.TestCase):
         self.assertEqual(w._render_provenance["started_at"], "2026-11-26T18:00:00Z")
         self.assertEqual(w._render_provenance["completed_at"], "2026-11-26T18:00:01Z")
 
-    def test_r08_01_calculation_errors_preserve_viewport_and_metrics(self):
+    def test_r08_01_calculation_errors_neutralize_viewport_and_metrics(self):
         import qt_app
         w = self.window
         w.render()
@@ -557,12 +557,15 @@ class RenderExportConsistencyTests(unittest.TestCase):
             with self.subTest(failure=type(failure).__name__), \
                  patch.object(qt_app, "current_overlay_metrics", side_effect=failure):
                 w.render()
-            self.assertIs(w.current_data, old_data)
-            self.assertIs(w.current_image, old_image)
-            self.assertIs(w._render_provenance, old_snapshot)
-            self.assertEqual(w.image_view._item.pixmap().toImage(), before)
+            self.assertIsNone(w.current_data)
+            self.assertIsNone(w.current_image)
+            self.assertIsNone(w._render_provenance)
+            self.assertTrue(w.image_view._item.pixmap().isNull())
+            self.assertEqual(w.scientific_metrics_label.text(), "")
+            self.assertEqual(old_snapshot["configuration"]["grid"]["x"], 4)
+            self.assertEqual(old_data["proj_x"], 4)
 
-    def test_r08_01_fft_export_after_failed_render_uses_valid_data(self):
+    def test_r08_01_fft_export_after_failed_render_requires_recovery(self):
         import qt_app
         w = self.window
         w.render()
@@ -586,10 +589,17 @@ class RenderExportConsistencyTests(unittest.TestCase):
                  patch.object(qt_app.QFileDialog, "getSaveFileName", return_value=(str(output), "")), \
                  patch.object(qt_app, "fft_spectrum", wraps=qt_app.fft_spectrum) as fft:
                 w.save_fft()
-            self.assertIs(fft.call_args.args[0], previous)
+            fft.assert_not_called()
+            self.assertFalse(output.exists())
+            self.assertFalse(manifest_sidecar_path(output).exists())
+            self.assertEqual(previous["proj_x"], 4)
+            w.render()
+            with patch.dict(sys.modules, {"matplotlib": matplotlib, "matplotlib.pyplot": pyplot}), \
+                 patch.object(qt_app.QFileDialog, "getSaveFileName", return_value=(str(output), "")):
+                w.save_fft()
             manifest = json.loads(manifest_sidecar_path(output).read_text())
             effective = manifest["configuration"]["effective"]["current_data_source"]
-            self.assertEqual(effective["grid"]["x"], 4)
+            self.assertEqual(effective["grid"]["x"], 6)
             self.assertEqual(manifest["configuration"]["requested"]["current_widgets_at_export"]["grid"]["x"], 6)
 
     def test_r08_06_changed_memory_policy_detected_without_git(self):

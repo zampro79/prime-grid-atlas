@@ -8,9 +8,13 @@ updates are reserved for a separately authorized release step.
 
 ### Added
 
+- Palindromic Numbers and Palindromic Primes: direct decimal generation, exact
+  integer construction, existing CPU primality and preventive resource checks;
+  catalog organized into three groups of five, legacy names unchanged.
+
 - Canonical compact triangular geometry with positive odd X, independent Y/Z,
   nearest-half-up row widths, exact Linear mapping and valid-cell masks.
-- All thirteen established arithmetic modes on CPU, XY layers/accumulated hits
+- All fifteen arithmetic modes on CPU, XY layers/accumulated hits
   and frequencies, fixed-logical-row XZ sections, and approved compact metrics.
 - Separate namespace-1.0 configuration, CSV, metrics and provenance bundles;
   optional associated illustrative PNG/visual descriptor; configuration replay.
@@ -18,6 +22,9 @@ updates are reserved for a separately authorized release step.
   metric presentation, and triangular export/configuration Actions.
 
 ### Improvements and identified corrections
+
+- PAL-03-C: precise FFT dependency diagnostics; neutral invalid canvas, stale
+  tooltip/metric/export invalidation, late-result discard and valid-draw recovery.
 
 - On-demand tooltips; accounting of both mapping buffers; release of full scalar
   layers during XZ section construction; progressive 64 KiB export writer.
@@ -28,6 +35,15 @@ updates are reserved for a separately authorized release step.
   running/failed/cancelled artifact contracts and byte-integrity verification.
 
 ### Compatibility and limitations
+
+- PAL supports all 14 rectangular placements and triangular Linear; CPU and
+  explicitly CPU-backed Auto only. No PAL GPU or triangular FFT. High Start
+  sieve cost, non-immediate cancellation and general memory limits remain.
+- Namespace 1.0 adds two mode identifiers; old readers may reject them. No
+  changed published formats or new prime-specific statistical interpretation.
+- PAL-04-E qualification:277 tests/275 PASS/2 justified skips,390 byte-identical
+  legacy comparisons,32 fresh Qt processes,Save FFT GUI3/3 and233/233 candidate
+  files identical. Overlapping campaigns are not summed as unique checks.
 
 - Rectangular 1.1.0 formats, placements, backend routing and Research I/II artefacts
   are preserved. Existing demonstrations retain their original source identity.

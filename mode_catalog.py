@@ -5,6 +5,7 @@ PRIME_MODES = (
     "Twin primes",
     "Sophie Germain primes",
     "Safe primes",
+    "Palindromic Primes",
 )
 
 CONTROL_MODES = (
@@ -12,6 +13,7 @@ CONTROL_MODES = (
     "Square-free numbers",
     "Semiprimes",
     "Prime powers",
+    "Palindromic Numbers",
 )
 
 DIAGNOSTIC_MODES = (

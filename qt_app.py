@@ -1,6 +1,9 @@
 """PySide6 user interface for Prime Grid Atlas v1.1.0."""
 
+from number_theory import PALINDROMIC_MODES
+
 import csv
+import importlib
 import json
 from pathlib import Path
 import traceback
@@ -116,6 +119,7 @@ PROVENANCE_SOURCE_FILES = (
     "grid_model.py",
     "metrics.py",
     "number_theory.py",
+    "mode_catalog.py",
     "memory_policy.py",
     "compact_metrics.py",
     "triangular_metrics.py",
@@ -291,6 +295,24 @@ def colorize(
     return rgb
 
 
+class MatplotlibUnavailable(ImportError):
+    """The requested Matplotlib component itself is unavailable."""
+
+
+def _matplotlib_component(module):
+    try:
+        return importlib.import_module(module)
+    except ModuleNotFoundError as exc:
+        if exc.name == "matplotlib" or (exc.name and exc.name.startswith("matplotlib.")):
+            raise MatplotlibUnavailable(
+                "FFT graphics require Matplotlib, which is unavailable in this environment. "
+                "Choose an ordinary view."
+            ) from exc
+        # A missing transitive dependency is a different failure, not proof
+        # that Matplotlib itself is absent.
+        raise
+
+
 def colorize_fft(values):
     """Match Matplotlib's v160 FFT rendering (viridis with linear normalization)."""
     values = np.asarray(values, dtype=float)
@@ -299,7 +321,7 @@ def colorize_fft(values):
     high = float(np.max(values[valid])) if np.any(valid) else 1.0
     ratio = np.zeros(values.shape, dtype=float)
     ratio[valid] = np.clip((values[valid] - low) / max(1e-15, high - low), 0.0, 1.0)
-    from matplotlib import colormaps
+    colormaps = _matplotlib_component("matplotlib").colormaps
 
     rgb = (colormaps["viridis"](ratio)[:, :3] * 255).astype(np.uint8)
     rgb[~valid] = (160, 160, 160)
@@ -753,6 +775,9 @@ class PlacementComparisonTab(QWidget):
         self.export_button.clicked.connect(self.export_csv)
 
     def start_comparison(self):
+        if self.window.mode.currentText() in PALINDROMIC_MODES:
+            QMessageBox.information(self, "Unsupported", "Prime-specific scans and rankings are not defined for palindromic modes.")
+            return
         if self.running:
             return
         config = self.window.config()
@@ -1172,6 +1197,9 @@ class ModuleScanTab(QWidget):
         return widget
 
     def start_scan(self):
+        if self.window.mode.currentText() in PALINDROMIC_MODES:
+            QMessageBox.information(self, "Unsupported", "Prime-specific scans and rankings are not defined for palindromic modes.")
+            return
         count = (abs(self.x2.value() - self.x1.value()) + 1) * (
             abs(self.y2.value() - self.y1.value()) + 1
         )
@@ -1604,6 +1632,8 @@ class MainWindow(QMainWindow):
         self.resize(1500, 900)
         self.current_image = None
         self.current_data = None
+        self._result_identity = None
+        self._result_state = "unavailable"
         self.gl_dialog = None
         self.gl_view = None
         self.gl_items = []
@@ -2012,6 +2042,8 @@ class MainWindow(QMainWindow):
         )
         if triangular and self.scan_tab is not None and self.scan_tab.thread and self.scan_tab.thread.isRunning():
             self.scan_tab.worker.cancel()
+        if self.mode.currentText() in PALINDROMIC_MODES:
+            self.backend_changed()
         self.update_capacity_label()
         self.plane_changed()
 
@@ -2052,7 +2084,10 @@ class MainWindow(QMainWindow):
         )
         self.param.setEnabled(uses_parameter)
         self.parameter_label.setText("Parameter")
-        self.schedule_render()
+        if mode in PALINDROMIC_MODES or getattr(self, "_pal_cpu_active", False):
+            self.backend_changed()
+        else:
+            self.schedule_render()
 
     def view_changed(self, view):
         if (
@@ -2095,16 +2130,58 @@ class MainWindow(QMainWindow):
             self.mode_family.setCurrentText(family)
         self.mode.setCurrentText(mode)
 
+    def _active_result_identity(self):
+        return (
+            _grid_configuration(self.config(), self.plane.currentText(),
+                                self.level.value(), self.overlay.isChecked(),
+                                self.view_mode.currentText()),
+            self.backend.currentText(),
+        )
+
+    def _has_current_result(self):
+        if (self.current_data is None or self.current_image is None
+                or getattr(self, "_render_provenance", None) is None
+                or self._result_state != "valid"):
+            return False
+        try:
+            return self._result_identity == self._active_result_identity()
+        except (ValueError, TypeError, OverflowError):
+            return False
+
+    def _clear_current_result(self, reason, state="unavailable"):
+        """Detach presentation only; mathematical buffers/caches are not mutated."""
+        self.current_data = None
+        self.current_image = None
+        self._render_provenance = None
+        self._result_identity = None
+        self._result_state = state
+        self.scientific_metrics_label.clear()
+        self.scientific_metrics_label.setToolTip("")
+        self.update_metric_row()
+        self.image_view.set_error("")
+        self.update_triangular_export_actions()
+        self.statusBar().showMessage(f"Result unavailable: {reason}")
+
+    def _require_current_result(self):
+        if self._has_current_result():
+            return True
+        self._clear_current_result("Draw the current configuration before exporting")
+        return False
+
     def schedule_render(self, *args):
         if not self.validate_current_configuration():
             return
+        if not self._has_current_result():
+            self._clear_current_result("Current configuration is awaiting calculation", "pending")
         self.timer.start(get_config().redraw_delay_ms)
 
     def validate_current_configuration(self):
         """Validate widget state before constructing a scientific configuration."""
         if not hasattr(self, "configuration_actions"):
             return True
-        invalid = (
+        pal_gpu = (self.mode.currentText() in PALINDROMIC_MODES
+                   and self.backend.currentText() == "GPU")
+        invalid = pal_gpu or (
             self.geometry.currentText() == "Triangular"
             and self.x_spin.value() % 2 == 0
         )
@@ -2113,14 +2190,11 @@ class MainWindow(QMainWindow):
         self.update_triangular_export_actions(invalid)
         if invalid:
             self.timer.stop()
-            self.current_data = None
-            self.current_image = None
-            self._render_provenance = None
-            self.scientific_metrics_label.clear()
-            self.update_metric_row()
-            self.image_view.set_error("")
+            self._clear_current_result("Invalid configuration", "rejected")
             self._configuration_invalid = True
-            self.capacity_label.setText("Invalid triangular X: an odd value is required")
+            self.capacity_label.setText(
+                "Palindromic modes require CPU or Auto; GPU is not supported"
+                if pal_gpu else "Invalid triangular X: an odd value is required")
             self.statusBar().clearMessage()
             return False
         if getattr(self, "_configuration_invalid", False):
@@ -2133,7 +2207,10 @@ class MainWindow(QMainWindow):
         """Apply a configuration profile without restarting the application."""
         set_config(config)
         clear_volume_cache()
-        self.backend_label.setText(configure_backend(self.backend.currentText()))
+        if self.mode.currentText() in PALINDROMIC_MODES:
+            self.backend_changed()
+        else:
+            self.backend_label.setText(configure_backend(self.backend.currentText()))
         if self.scan_tab is not None:
             self.scan_tab.trials.setValue(config.baseline_trials)
         self.schedule_render()
@@ -2199,6 +2276,18 @@ class MainWindow(QMainWindow):
         self.schedule_render()
 
     def backend_changed(self, *args):
+        if self.mode.currentText() in PALINDROMIC_MODES:
+            self._pal_cpu_active = True
+            requested = self.backend.currentText()
+            if requested != "GPU":
+                configure_backend("CPU")
+            self.backend_label.setText(
+                "GPU unsupported for palindromic modes; select CPU or Auto"
+                if requested == "GPU" else f"{requested}: CPU / NumPy (palindromic mode)")
+            clear_volume_cache()
+            self.schedule_render()
+            return
+        self._pal_cpu_active = False
         if self.geometry.currentText() == "Triangular":
             if self.backend.currentText() == "GPU":
                 self.backend.blockSignals(True)
@@ -2264,6 +2353,8 @@ class MainWindow(QMainWindow):
     def render(self):
         if not self.validate_current_configuration():
             return
+        requested_identity = self._active_result_identity()
+        self._clear_current_result("Calculating current configuration", "running")
         experiment_started_at = utc_now()
         try:
             cfg = self.config()
@@ -2386,14 +2477,18 @@ class MainWindow(QMainWindow):
                     self.overlay.isChecked(),
                     view_name,
                 ),
-                "compute": _compute_record(self.backend.currentText()),
+                "compute": _compute_record(self.backend.currentText(),
+                    cpu_forced=cfg.mode in PALINDROMIC_MODES),
                 "initial_source": self._application_source_identity,
                 "metrics": {"overlay": quick, "fft": fft_metrics},
             }
-            backend_text = backend_summary()
-            # Publish one successful generation only after calculations and
-            # snapshot preparation succeed. Refused/failed calculations must
-            # leave the previous viewport, data and export identity together.
+            backend_text = (f"{self.backend.currentText()}: CPU / NumPy (palindromic mode)"
+                            if cfg.mode in PALINDROMIC_MODES else backend_summary())
+            # Publish only if the requested identity still owns this result.
+            if requested_identity != self._active_result_identity():
+                self._clear_current_result("Configuration changed; obsolete result discarded", "pending")
+                self.timer.start(get_config().redraw_delay_ms)
+                return
             self.image_view.set_overlays(
                 self.show_numbers.isChecked() and not is_fft,
                 self.show_grid.isChecked() and not is_fft,
@@ -2412,6 +2507,9 @@ class MainWindow(QMainWindow):
             )
             self.current_image = image
             self.current_data = data
+            self.scientific_metrics_label.setToolTip(
+                "Modular ratios are descriptive; phi(N)/N does not predict palindrome density."
+                if cfg.mode in PALINDROMIC_MODES else "")
             scientific = data.get("scientific_metrics")
             if scientific is not None:
                 self.scientific_metrics_label.setText(
@@ -2433,22 +2531,26 @@ class MainWindow(QMainWindow):
             self.metric_row.setMaximum(cfg.y - 1 if scientific is not None else 0)
             self.update_metric_row()
             self._render_provenance = render_provenance
+            self._result_identity = requested_identity
+            self._result_state = "valid"
+            self.update_capacity_label()
             self.update_triangular_export_actions()
             self.backend_label.setText(backend_text)
             self.statusBar().showMessage(status_text)
+        except MatplotlibUnavailable as exc:
+            self._clear_current_result(str(exc), "unavailable")
+        except InterruptedError as exc:
+            self._clear_current_result(f"Calculation cancelled: {exc}", "cancelled")
         except MemoryBudgetExceeded as exc:
-            # Preserve the last successfully rendered image and its provenance.
+            self._clear_current_result("Memory budget exceeded; reduce Start or dimensions", "rejected")
             QMessageBox.warning(
                 self,
                 "Memory budget",
                 f"{exc}\n\nReduce the grid dimensions or select a less "
                 "memory-intensive view.",
             )
-            self.statusBar().showMessage(f"Render rejected: {exc}")
         except Exception as exc:
-            if self.current_data is None:
-                self.image_view.set_error(f"Rendering error:\n{exc}")
-            self.statusBar().showMessage(f"Rendering error: {exc}")
+            self._clear_current_result(f"Rendering error: {exc}", "failed")
 
     def update_triangular_export_actions(self, invalid=False):
         if not hasattr(self, 'triangular_export_button'):
@@ -2457,8 +2559,16 @@ class MainWindow(QMainWindow):
         triangular = self.geometry.currentText() == 'Triangular'
         for action in self.configuration_actions:
             if action.text() in ('3D view', 'Module scan', 'FFT 2D', 'Save FFT', 'Compare placements'):
-                action.setEnabled(not invalid and not triangular)
-        supported = (not invalid and not active and self.geometry.currentText() == 'Triangular'
+                pal_protocol = (self.mode.currentText() in PALINDROMIC_MODES
+                                and action.text() in ('Module scan', 'Compare placements'))
+                action.setEnabled(not invalid and not triangular and not pal_protocol)
+        current = self._has_current_result()
+        for action in self.configuration_actions:
+            if action.text() == 'Save PNG':
+                action.setEnabled(not invalid and current)
+            elif action.text() == 'Save FFT':
+                action.setEnabled(not invalid and current and not triangular)
+        supported = (not invalid and not active and current and self.geometry.currentText() == 'Triangular'
                      and self.current_data is not None
                      and self.current_data.get('geometry') == 'Triangular')
         self.triangular_export_button.setEnabled(supported)
@@ -2466,6 +2576,8 @@ class MainWindow(QMainWindow):
         self.triangular_load_button.setEnabled(not active)
 
     def triangular_configuration(self):
+        if not self._has_current_result():
+            raise ValueError("Draw the current valid triangular configuration before exporting")
         from triangular_export import make_configuration
         observed = getattr(self, '_render_provenance', None)
         current = _grid_configuration(self.config(), self.plane.currentText(), self.level.value(),
@@ -2608,6 +2720,12 @@ class MainWindow(QMainWindow):
             if not widget.minimum() <= value <= widget.maximum():
                 raise ValueError(f'{name} is outside GUI range; no clamping performed')
         self.timer.stop()
+        if a['mode'] in PALINDROMIC_MODES:
+            # Loaded native configuration explicitly requests CPU/Linear/odd X.
+            # Establish those prerequisites before the geometry signal validates.
+            self.backend.setCurrentText('CPU')
+            self.placement.setCurrentText('Linear')
+            self.x_spin.setValue(g['x'])
         self.geometry.setCurrentText('Triangular')
         for name in ('x','y','z'):
             getattr(self,name+'_spin').setValue(g[name])
@@ -2637,7 +2755,7 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(self, 'Triangular configuration', str(exc))
 
     def save_png(self):
-        if self.current_image is None:
+        if not self._require_current_result():
             return
         path, _ = QFileDialog.getSaveFileName(
             self, "Save PNG", "grid.png", "PNG (*.png)"
@@ -2680,6 +2798,17 @@ class MainWindow(QMainWindow):
 
     def show_matrix_tab(self, matrix, title):
         matrix = np.asarray(matrix, dtype=float)
+        try:
+            rgb = colorize_fft(matrix.ravel()).reshape(matrix.shape[0], matrix.shape[1], 3)
+        except MatplotlibUnavailable as exc:
+            self.statusBar().showMessage(str(exc))
+            QMessageBox.information(self, "FFT graphics unavailable", str(exc))
+            return
+        except ModuleNotFoundError as exc:
+            message = f"FFT graphics cannot load dependency: {exc.name or str(exc)}"
+            self.statusBar().showMessage(message)
+            QMessageBox.information(self, "FFT dependency unavailable", message)
+            return
         if self.analysis_tab is None:
             self.analysis_tab = QWidget()
             layout = QVBoxLayout(self.analysis_tab)
@@ -2693,7 +2822,6 @@ class MainWindow(QMainWindow):
             layout.addWidget(self.analysis_view, 1)
             self.tabs.addTab(self.analysis_tab, "FFT / Heatmap")
         finite = np.nan_to_num(matrix, nan=0.0)
-        rgb = colorize_fft(matrix.ravel()).reshape(finite.shape[0], finite.shape[1], 3)
         rgb = np.ascontiguousarray(np.flipud(rgb))
         image = QImage(
             rgb.data,
@@ -2708,10 +2836,21 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.analysis_tab)
 
     def save_fft(self):
+        if not self._require_current_result():
+            return
         if self.geometry.currentText() == "Triangular":
             QMessageBox.information(self, "Unsupported", "FFT export is disabled for Triangular geometry.")
             return
-        if self.current_data is None:
+        try:
+            plt = _matplotlib_component("matplotlib.pyplot")
+        except MatplotlibUnavailable as exc:
+            self.statusBar().showMessage(str(exc))
+            QMessageBox.information(self, "FFT graphics unavailable", str(exc))
+            return
+        except ModuleNotFoundError as exc:
+            message = f"FFT graphics cannot load dependency: {exc.name or str(exc)}"
+            self.statusBar().showMessage(message)
+            QMessageBox.information(self, "FFT dependency unavailable", message)
             return
         path, _ = QFileDialog.getSaveFileName(
             self, "Save FFT", "fft.png", "PNG (*.png)"
@@ -2723,7 +2862,6 @@ class MainWindow(QMainWindow):
         manifest_path = manifest_sidecar_path(output_path)
         observed = getattr(self, "_render_provenance", None)
         fft_overlay = self.overlay.isChecked()
-        import matplotlib.pyplot as plt
 
         with ExportConsistencyGuard(manifest_path, [output_path]):
             spectrum, metrics = fft_spectrum(self.current_data, fft_overlay)
@@ -2764,7 +2902,8 @@ class MainWindow(QMainWindow):
                 [output_path.name],
                 requested_configuration=requested_configuration,
                 effective_configuration=effective_configuration,
-                compute=_compute_record(self.backend.currentText()),
+                compute=_compute_record(self.backend.currentText(),
+                    cpu_forced=self.mode.currentText() in PALINDROMIC_MODES),
                 started_at=experiment_started_at,
                 completed_at=utc_now(),
                 limitations=["The FFT export sidecar is created only after an export destination is selected."],
@@ -3058,6 +3197,9 @@ class MainWindow(QMainWindow):
             self.gl_view.setCameraPosition(distance=self._gl_distance)
 
     def open_scan(self):
+        if self.mode.currentText() in PALINDROMIC_MODES:
+            QMessageBox.information(self, "Unsupported", "Prime-specific scans and rankings are not defined for palindromic modes.")
+            return
         if self.geometry.currentText() == "Triangular":
             QMessageBox.information(self, "Unsupported", "Parametric scans are disabled for Triangular geometry.")
             return
@@ -3067,6 +3209,9 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.scan_tab)
 
     def open_placement_comparison(self):
+        if self.mode.currentText() in PALINDROMIC_MODES:
+            QMessageBox.information(self, "Unsupported", "Prime-specific scans and rankings are not defined for palindromic modes.")
+            return
         if self.geometry.currentText() == "Triangular":
             QMessageBox.information(self, "Unsupported", "Placement comparison is disabled for Triangular geometry.")
             return

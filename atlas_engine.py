@@ -9,6 +9,7 @@ import numpy as np
 from app_config import get_config
 from compute_backend import (
     disable_gpu,
+    require_arithmetic_backend,
     gpu_module,
     coprime_mask,
     prime_mask,
@@ -27,6 +28,7 @@ from metrics import (
 )
 from number_theory import (
     divisor_count_int,
+    PALINDROMIC_MODES, palindromic_mask, palindrome_memory_estimate,
     euler_phi_ratio,
     factorization_label,
     is_prime_power,
@@ -143,6 +145,10 @@ def _volume_construction_phases(config, *, force_cold=False, placement=None):
         phases.append(estimate_sieve(
             _sieve_limit_for_config(config, total), values_cells=total,
         ))
+    if config.mode in PALINDROMIC_MODES:
+        phases.append(palindrome_memory_estimate(int(config.start),
+            int(config.start) + total - 1, total,
+            primes=config.mode == "Palindromic Primes"))
     return phases
 
 
@@ -537,6 +543,7 @@ def _plane_offsets(config):
 
 
 def _validate_volume_request(config):
+    require_arithmetic_backend(config.mode)
     total = int(config.x) * int(config.y) * int(config.z)
     if min(int(config.x), int(config.y), int(config.z)) < 1:
         raise ValueError("Grid dimensions must be positive")
@@ -638,6 +645,8 @@ def _build_volume_cached(config):
             & (numbers > 2)
             & prime_mask((numbers - 1) // 2, prime_mask_for_values)
         )
+    elif config.mode in PALINDROMIC_MODES:
+        selected = palindromic_mask(numbers, primes=config.mode == "Palindromic Primes")
     elif config.mode == "Coprimes with N":
         selected = np.gcd(np.abs(numbers), max(1, abs(int(config.param)))) == 1
     elif config.mode == "Residues modulo N":
@@ -715,6 +724,7 @@ def projection(config, plane="XY", depth=None, overlay=False):
     result, but no returned array shares memory with another projection or an
     internal cached buffer.
     """
+    require_arithmetic_backend(config.mode)
     if config.geometry == "Triangular":
         return _triangular_projection(config, plane, depth, overlay)
     return _projection_data(config, plane, depth, overlay, isolate=True)
@@ -912,6 +922,8 @@ def _base_and_step(data, plane, config):
 
 
 def overlay_metrics(config, plane="XY", depth=None, random_trials=None):
+    if config.mode in PALINDROMIC_MODES:
+        raise ValueError("Prime-specific protocol metrics are not defined for palindromic populations")
     if config.geometry != "Rectangular":
         raise ValueError("Random and coprime overlay metrics are not validated for Triangular geometry")
     if config.placement != "Linear":
@@ -976,6 +988,8 @@ def overlay_metrics(config, plane="XY", depth=None, random_trials=None):
 
 def current_overlay_metrics(config, data, plane):
     """Fast metrics for the status bar, without randomized baseline trials."""
+    if config.mode in PALINDROMIC_MODES:
+        raise ValueError("Prime-specific protocol metrics are not defined for palindromic populations")
     base, step = _base_and_step(data, plane, config)
     return prime_grid_metrics(
         np.asarray(data["hits"]).ravel(), base, data["proj_x"], data["proj_y"], step
@@ -984,6 +998,8 @@ def current_overlay_metrics(config, data, plane):
 
 def placement_geometry_metrics(config, plane="XY", depth=None, overlay=True):
     """Placement-neutral metrics for comparing geometric embeddings."""
+    if config.mode in PALINDROMIC_MODES:
+        raise ValueError("Placement ranking scores are not defined for palindromic populations")
     if config.geometry != "Rectangular":
         raise ValueError("Placement comparison is not supported for Triangular geometry")
     require_memory(_overlay_operation_memory_estimate(

@@ -4,10 +4,10 @@ This describes the inspected implementation, not a proposed reorganization. Read
 
 ## Triangular functional candidate
 
-The planned 1.2.0 candidate is `c755c1095862cd23bea850275ae78b435c0773b0`;
+The pre-PAL functional checkpoint is `c755c1095862cd23bea850275ae78b435c0773b0`;
 application version remains 1.1.0 and publication is not authorized. The
 [triangular guide](doc/triangular_geometry.md) is the consolidated specification
-for canonical widths/offsets/u2, compact mapping, thirteen predicates, approved
+for canonical widths/offsets/u2, compact mapping, fifteen predicates, approved
 metric denominators, capability limits and native bundle schemas. The existing
 rectangular flow and module contracts below remain applicable to Rectangular;
 the new path does not apply its spatial/random metrics to a padded triangle.
@@ -167,7 +167,7 @@ The default file is `prime_atlas_config.json` beside the module. A profile is no
 - **Responsibility:** UI groups and supported mode names, not numerical dispatch.
 - **Inputs / outputs:** static tuples `PRIME_MODES`, `CONTROL_MODES`, `DIAGNOSTIC_MODES`, `MODE_GROUPS`, `ALL_MODES`.
 - **Dependencies / used by:** no imports; GUI and catalog/core tests.
-- **Scientific relevance:** 4+4+5 modes. Adding a catalog entry alone does not implement its mask/scalar field, parameter controls, rendering or tests.
+- **Scientific relevance:** 5+5+5 modes. Adding a catalog entry alone does not implement its mask/scalar field, parameter controls, rendering or tests.
 
 ### `tools/scientific_audit_experiments.py`
 
@@ -489,10 +489,11 @@ cannot retroactively relabel the data already held by the application.
 
 Rendering prepares arrays, colors, mandatory metrics, timestamps and the
 provenance snapshot locally before publishing a successful generation to the
-viewport and `current_data`. A budget rejection or calculation exception keeps
-the previous valid image/data/snapshot together, while widgets may retain the
-newly requested parameters. Before any successful render, PNG/FFT export
-actions return without publishing a completed experiment. The snapshot also
+viewport and `current_data`. In the PAL-03-C candidate, a budget rejection, calculation exception or identity
+change invalidates the displayed result, its tooltip/metric/provenance state and
+exports, leaving a neutral canvas. Late results with another configuration
+identity are discarded. A successful current render restores availability.
+Before a valid current result, PNG/FFT export actions publish no experiment. The snapshot also
 retains the metrics calculated for that rendering generation.
 
 Placement-comparison export uses the scientific profile captured at run start,
@@ -565,3 +566,16 @@ outputs. PGA-ARCH-04 remains deferred; no Qt cleanup change is part of version
 formalization. Final public captures follow the
 [source/privacy specification](screenshots/CAPTURE_PLAN_v1.1.0.md), with original
 native and historical metadata preserved unchanged.
+
+## PAL arithmetic integration
+
+See [PAL implementation and contracts](doc/palindromic_modes.md).
+`number_theory.iter_palindromes` mirrors interval-bounded prefixes with exact
+Python integers; `palindromic_mask` admits interval/gather workspace before
+allocation and batches existing CPU sieve calls in groups of at most 4096.
+`palindrome_memory_estimate` includes value-dependent sieve growth for prime
+candidates. The scalar half-reversal predicate avoids full integer reversal.
+Catalog registration alone is insufficient: mapped rectangular/compact triangular
+dispatch, CPU-only backend guard, GUI gates, source identity and schema enum
+are integrated. Existing volume caches retain configuration identity, including
+the unused parameter; PAL classification itself has no extra parameter.

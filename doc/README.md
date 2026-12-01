@@ -1,10 +1,10 @@
-# Documentation index — v1.1.0 preparation
+# Documentation index — published baseline and planned 1.2.0
 
 [Italian original](README.it.md)
 
 The documentation is organized by status; historical v1.0.0 records and original Italian documents remain preserved.
 
-The current software build is `1.1.0`, in release preparation. The first official release remains `1.0.0`. See [Known Issues](../KNOWN_ISSUES.md) and the [1.1.0 checklist](../RELEASE_CHECKLIST_v1.1.0.md).
+The published baseline and runtime label are `1.1.0`; planned `1.2.0` is not published. The first official release remains `1.0.0`. See [Known Issues](../KNOWN_ISSUES.md) and the [1.1.0 checklist](../RELEASE_CHECKLIST_v1.1.0.md).
 
 ## Scientific archive
 
@@ -14,7 +14,7 @@ DOI [10.5281/zenodo.24546972](https://doi.org/10.5281/zenodo.24546972) identifie
 the collection across versions. See [the archival record](../ZENODO.md) for
 integrity evidence and the future-version procedure.
 
-The current application exposes 13 modes covering prime research, scientific controls and modular diagnostics. The interface provides `Linear` as the scientific reference placement and thirteen exploratory geometric placements.
+The unpublished candidate exposes 15 modes covering prime research, scientific controls and modular diagnostics. The interface provides `Linear` as the scientific reference placement and thirteen exploratory geometric placements.
 
 ## Current documents
 
@@ -44,3 +44,9 @@ The v170 CSV datasets are not included in the public release. The inventory in `
 ## Languages
 
 English is the primary language of the current documentation. The original Italian versions are retained alongside the translations as `.it.md` files: [manual](software_manual.it.md), [research protocol](research_protocol.it.md), [scientific audit](../SCIENTIFIC_AUDIT.it.md), [evidence index](evidence/README.it.md) and [archive index](archive/README.it.md). Historical papers retain their original contents.
+
+## Current PAL candidate supplement
+
+[Palindromic modes](palindromic_modes.md) covers the candidate additions and
+qualified CPU/FFT environment. Earlier preparation records and Italian originals
+retain their historical status; the published baseline is 1.1.0.

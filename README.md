@@ -69,7 +69,7 @@ The first implementation was Celle Primi — livelli Z (V0.10), a small Python/T
 - **Rectangular:** the existing XY/XZ/YZ, fourteen placements, scan, FFT,
   randomized controls and 3D paths remain available under their known limits.
 - **Triangular candidate:** odd positive X, independent Y/Z, compact valid cells,
-  CPU/Linear, thirteen arithmetic modes, XY layers/accumulated hits/frequencies
+  CPU/Linear, fifteen arithmetic modes, XY layers/accumulated hits/frequencies
   and fixed logical-row XZ sections. No triangular YZ, CUDA, alternate placement,
   scan, FFT, random/spatial metrics or 3D is implemented.
 - Separate triangular CSV/configuration/metrics/provenance bundles and paired
@@ -276,3 +276,10 @@ Copyright (c) 2026 **zampro79**, original author of Prime Grid Atlas.
 [MIT License](LICENSE); dependencies retain their own licenses, including Qt/PySide6
 terms. See [CONTRIBUTING.md](CONTRIBUTING.md). Publication requires a separate
 explicit author decision.
+
+## Palindromic modes in the unpublished candidate
+
+The [palindromic guide](doc/palindromic_modes.md) documents the two decimal
+populations, fifteen-mode catalog (5/5/5), CPU/Auto policy, resource limits,
+rectangular FFT qualification and current-result export protections. These
+additions do not change the published 1.1.0 release or Research I/II.

@@ -238,3 +238,12 @@ def backend_state():
         "runtime_policy": backend_summary(),
         "cuda_error": _gpu_error if cp is None and _requested_mode != "Cpu" else "",
     }
+
+
+def require_arithmetic_backend(mode):
+    """PAL classification is explicitly CPU-only; reject requested GPU."""
+    if mode in ("Palindromic Numbers", "Palindromic Primes"):
+        if _requested_mode == "Gpu":
+            raise ValueError("Palindromic modes support CPU only; select CPU or Auto explicitly")
+        return "CPU"
+    return None

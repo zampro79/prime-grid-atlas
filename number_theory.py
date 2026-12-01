@@ -189,3 +189,130 @@ def scalar_sequence_values(values, function):
     return np.fromiter(
         (function(int(value)) for value in array.ravel()), np.float64, array.size
     ).reshape(array.shape)
+
+
+PALINDROMIC_MODES = ("Palindromic Numbers", "Palindromic Primes")
+
+
+def _pal_integer(value):
+    import operator
+    if isinstance(value, (bool, np.bool_)):
+        raise TypeError("Palindrome inputs must be exact integers, not bool")
+    value = int(operator.index(value))
+    if not -(1 << 63) <= value <= (1 << 63) - 1:
+        raise OverflowError("Palindrome input is outside the int64 domain")
+    return value
+
+
+def is_palindromic_number(value):
+    """Exact decimal scalar predicate; negative integers are not selected."""
+    value = _pal_integer(value)
+    if value < 0 or (value and value % 10 == 0):
+        return False
+    reversed_half = 0
+    while value > reversed_half:
+        reversed_half = reversed_half * 10 + value % 10
+        value //= 10
+    return value == reversed_half or value == reversed_half // 10
+
+
+def iter_palindromes(start, end, *, prime_candidates=False, cancel=None):
+    """Yield unique ascending decimal palindromes in an inclusive int64 interval.
+
+    Prefix bounds come from the requested interval, not from zero. All digit
+    construction uses Python exact integers before checked NumPy conversion.
+    Cancellation callbacks return true to request InterruptedError.
+    """
+    start, end = _pal_integer(start), _pal_integer(end)
+    if end < start:
+        raise ValueError("Palindrome interval end precedes start")
+    low = max(0, start)
+    if end < low:
+        return
+    for digits in range(len(str(low)), len(str(end)) + 1):
+        if cancel is not None and cancel():
+            raise InterruptedError("Palindrome classification cancelled")
+        if prime_candidates and digits % 2 == 0:
+            if digits == 2 and low <= 11 <= end:
+                yield 11
+            continue
+        half = (digits + 1) // 2
+        factor = 10 ** (digits - half)
+        first = 0 if digits == 1 else 10 ** (half - 1)
+        begin = max(first, low // factor)
+        stop = min(10 ** half - 1, end // factor)
+        for prefix in range(begin, stop + 1):
+            if cancel is not None and cancel():
+                raise InterruptedError("Palindrome classification cancelled")
+            value = prefix
+            rest = prefix // 10 if digits % 2 else prefix
+            while rest:
+                value = value * 10 + rest % 10
+                rest //= 10
+            if low <= value <= end:
+                if not prime_candidates or (value >= 2 and
+                        (value < 10 or value % 10 in (1, 3, 7, 9))):
+                    yield value
+
+
+def palindrome_memory_estimate(start, end, cells, *, primes=False, cancel=None):
+    """Admit full-domain selection/gather and worst live sieve growth first."""
+    start, end = _pal_integer(start), _pal_integer(end)
+    if end < start:
+        raise ValueError("Palindrome interval end precedes start")
+    span = end - start + 1
+    from app_config import get_config
+    if span > get_config().max_volume:
+        raise ValueError("Palindrome interval exceeds the configured cell limit")
+    workspace = span + int(cells) * 17 + 131072
+    sieve_bytes = 0
+    if primes:
+        maximum = None
+        for candidate in iter_palindromes(start, end, prime_candidates=True, cancel=cancel):
+            maximum = candidate
+        if maximum is not None:
+            # Include retained old/new sieve across sequential candidate batches.
+            sieve_bytes = estimate_sieve(maximum, values_cells=4096,
+                old_limit=max(maximum, _prime_sieve_limit)).total_peak
+    return MemoryEstimate("palindromic CPU classification" if not primes else
+        "palindromic-prime CPU classification (value-dependent sieve)",
+        temporary=(6 * (workspace + sieve_bytes) + 4) // 5,
+        components={"interval mask, mapped result and gather": workspace,
+                    "existing primality sieve and growth": sieve_bytes})
+
+
+def palindromic_mask(values, *, primes=False, cancel=None):
+    """Classify integers at their original positions; never compact renumbering.
+
+    Existing exact CPU sieve primality only. Infeasible sieve work is rejected
+    before allocating the result, never replaced with an empty population.
+    """
+    arr = np.asarray(values)
+    if arr.dtype.kind not in "iu" or arr.dtype.kind == "b":
+        raise TypeError("Palindrome arrays must contain exact integers")
+    if not arr.size:
+        return np.zeros(arr.shape, dtype=bool)
+    low, high = _pal_integer(int(arr.min())), _pal_integer(int(arr.max()))
+    require_memory(palindrome_memory_estimate(low, high, arr.size,
+                                             primes=primes, cancel=cancel))
+    if cancel is not None and cancel():
+        raise InterruptedError("Palindrome classification cancelled")
+    interval = np.zeros(high - low + 1, dtype=bool)
+    candidates = iter_palindromes(low, high, prime_candidates=primes, cancel=cancel)
+    if primes:
+        from itertools import islice
+        while True:
+            batch = np.fromiter(islice(candidates, 4096), dtype=np.int64)
+            if not batch.size:
+                break
+            if cancel is not None and cancel():
+                raise InterruptedError("Palindrome classification cancelled")
+            selected = prime_mask_for_values(batch)
+            interval[batch[selected] - low] = True
+    else:
+        for value in candidates:
+            interval[value - low] = True
+    offsets = np.subtract(arr, np.int64(low), dtype=np.int64, casting="unsafe")
+    if cancel is not None and cancel():
+        raise InterruptedError("Palindrome classification cancelled")
+    return interval[offsets].reshape(arr.shape)

@@ -48,8 +48,8 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(expected, actual)
 
     def test_mode_catalog_is_partitioned(self):
-        self.assertEqual(len(PRIME_MODES), 4)
-        self.assertEqual(len(CONTROL_MODES), 4)
+        self.assertEqual(len(PRIME_MODES), 5)
+        self.assertEqual(len(CONTROL_MODES), 5)
         self.assertEqual(len(DIAGNOSTIC_MODES), 5)
         self.assertEqual(tuple(MODE_GROUPS), (
             "Prime research", "Scientific controls", "Modular diagnostics"

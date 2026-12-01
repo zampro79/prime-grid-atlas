@@ -3,7 +3,7 @@
 Published baseline and current application label: **1.1.0**. This manual also
 documents the validated candidate for **planned 1.2.0 MINOR**, not a published
 release. Read the [triangular guide](triangular_geometry.md) for its complete
-mathematics, thirteen modes, compact metrics, GUI procedure, bundle formats,
+mathematics, fifteen modes, compact metrics, GUI procedure, bundle formats,
 examples and capability matrix. The historical Italian original remains unchanged.
 
 [Italian original](software_manual.it.md)
@@ -101,11 +101,11 @@ The `Mode group` control divides the functions into three methodological groups.
 
 #### Prime research
 
-- `Primes`, `Twin primes`, `Sophie Germain primes` and `Safe primes`.
+- `Primes`, `Twin primes`, `Sophie Germain primes`, `Safe primes` and `Palindromic Primes`.
 
 #### Scientific controls
 
-- `Coprimes with N`, `Square-free numbers`, `Semiprimes` and `Prime powers`.
+- `Coprimes with N`, `Square-free numbers`, `Semiprimes`, `Prime powers` and `Palindromic Numbers`.
 
 #### Modular diagnostics
 
@@ -131,10 +131,10 @@ Arithmetic fields are not reduced to binary masks:
 
 The FFT of residues, τ, μ and GCD operates on the centered scalar field. Other modes continue to use the binary presence/absence spectrum, preserving the historical v160 definition.
 
-That FFT capability is **Rectangular only**. All thirteen predicates also work
+That FFT capability is **Rectangular only**. All fifteen predicates also work
 on the triangular valid domain, with their parameters, signed-input conventions
 and scalar/Boolean distinction specified in the
-[mode table](triangular_geometry.md#the-thirteen-arithmetic-modes).
+[mode table](triangular_geometry.md#the-fifteen-arithmetic-modes).
 
 Modes requiring factorization are more expensive than the prime mask. For interactive exploration, begin with moderate volumes and increase dimensions after checking execution times.
 
@@ -468,7 +468,10 @@ provenance.py       observed source/configuration metadata and export integrity
 
 The v1.0.0 distribution contains only modules belonging to the active pipeline. Earlier theoretical material has been preserved in [`archive/`](archive/README.md) and indexed in [`README.md`](README.md). Read the historical papers with the limitations stated in the archive index.
 
-## 1.1.0 integrity and reliability preparation
+## Historical 1.1.0 integrity and reliability preparation
+
+The following preparation record is historical; the current published baseline
+is 1.1.0. For the PAL candidate, use the current-result protections below.
 
 **1.1.0 — Integrity, Reproducibility & Reliability Update is not yet published.**
 Read [Known Issues](../KNOWN_ISSUES.md): R08-08 remains HIGH/open with unknown
@@ -490,3 +493,19 @@ and concurrent writers do not provide global isolation or crash transactions.
 
 Final 1.1.0 screenshots are pending the [capture plan](../screenshots/CAPTURE_PLAN_v1.1.0.md).
 Existing historical references and illustrations retain their original identity.
+
+## PAL candidate usage and current-result presentation
+
+See the [PAL guide](palindromic_modes.md) for definitions, counts and backend/metric
+limits. Choose the exact mode in its five-entry group. `Parameter` (N/k) remains
+stored but is disabled and irrelevant in either PAL mode; returning to a mode
+that uses it restores the control. CPU works; Auto explicitly reports effective
+CPU; an explicit GPU request is refused, without silent fallback.
+
+PAL-03-C supersedes the historical 1.1.0 result-preservation description above:
+invalid/failed/currently pending configurations clear stale canvas, tooltips,
+metrics and export identity. A successful current draw restores the display.
+A neutral canvas means no valid result, not a measured zero population. Missing
+Matplotlib is reported explicitly; unrelated missing dependencies retain their
+own diagnosis. Rectangular FFT calculation, view and Save FFT are distinct
+operations; the GUI export was qualified for Primes and both PAL modes.

@@ -44,7 +44,7 @@ remain immutable; Research III is separate and not completed by these features.
 | Concept | Current meaning |
 |---|---|
 | Volume | Consecutive int64 integers in an array of shape `(Z,Y,X)`, plus a Boolean selection of the same shape |
-| Numerical modes | 13 modes: four prime families, four arithmetic controls, five modular diagnostics; four diagnostics also produce scalar fields |
+| Numerical modes | 15 modes: five Prime research, five Scientific controls, five Modular diagnostics; four diagnostics also produce scalar fields |
 | Slice | One selected depth in XY, XZ or YZ |
 | Multilayer overlay | Inclusive count of selected entries from depth 0 to k along the orthogonal axis; alive means count > 0 |
 | Coprime structure | The mask `gcd(base, step)==1`; modular admissibility, including explicit exceptional prime divisors outside the mask |
@@ -114,3 +114,11 @@ consult [Known Issues](KNOWN_ISSUES.md), the
 [release notes](RELEASE_NOTES_v1.1.0.md) and
 [version checklist](RELEASE_CHECKLIST_v1.1.0.md). Do not relabel the original
 publication or the preparatory bab02ccf/runtime 1.0.0 artifacts.
+
+## PAL candidate extension
+
+The pre-PAL functional checkpoint above remains historical. The current candidate
+is documentation base `5abf339316fb404cbb4e9189d72d283ed39a583b` plus the uncommitted
+PAL-02/PAL-03-C implementation. [PAL contracts](doc/palindromic_modes.md) cover
+the two Boolean populations and their scope. No scientific definitions, runtime
+version or published Research I/II results are changed.

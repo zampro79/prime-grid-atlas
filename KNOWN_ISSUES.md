@@ -92,3 +92,19 @@ can misunderstand the effective view after a rejected request. Read the actual
 control values and provenance. The author approved this documentary treatment;
 no further GUI correction is implied. See the
 [supported capability matrix](doc/triangular_geometry.md#capability-matrix-and-validation-scope).
+
+## PAL candidate resource and presentation limitations
+
+See [PAL contracts](doc/palindromic_modes.md). A small interval at high Start
+can require a large primality sieve for Palindromic Primes; preventive refusal
+is an error, never a zero population. Palindromic Numbers has no primality cost.
+Cancellation can wait for the current arithmetic/sieve call; GUI responsiveness
+and total RSS are not universally bounded. PAL GPU is unsupported; Auto explicitly
+uses CPU. Triangular CUDA remains DEFER.
+
+PAL03-D01 dependency diagnosis and PAL03-D02 neutral/current-result guards were
+technically verified; compliant CPU FFT qualification resolves the earlier
+Pillow environment condition only for the tested scope. It does not close
+R08-08, extend D01/D02/D03 pre-PAL risk acceptance, certify hardware CUDA, or
+record final PAL author acceptance. T14-GUI-MEM-01 stays CLOSED only for the
+eager-tooltip defect; general memory-budget risk stays OPEN.

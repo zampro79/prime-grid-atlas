@@ -8,6 +8,7 @@ import numpy as np
 from memory_policy import MemoryEstimate, require_memory
 from number_theory import (
     divisor_count_int,
+    PALINDROMIC_MODES, palindromic_mask, palindrome_memory_estimate,
     is_prime_power,
     is_semiprime,
     is_square_free,
@@ -22,6 +23,8 @@ from triangular_geometry import INT64_MAX, INT64_MIN, TriangularGeometry
 SUPPORTED_TRIANGULAR_PLACEMENTS = ("Linear",)
 SUPPORTED_ARITHMETIC_MODES = (
     "Primes",
+    "Palindromic Numbers",
+    "Palindromic Primes",
     "Multiples of k",
     "Semiprimes",
     "Prime powers",
@@ -137,6 +140,8 @@ def classify_triangular(mapping, mode="Primes", parameter=2) -> TriangularClassi
     """Classify compact Linear cells with the existing CPU arithmetic definitions."""
     if not isinstance(mapping, TriangularLinearMapping):
         raise TypeError("mapping must be a TriangularLinearMapping")
+    from compute_backend import require_arithmetic_backend
+    require_arithmetic_backend(mode)
     if mode not in SUPPORTED_ARITHMETIC_MODES:
         raise ValueError(f"unsupported triangular arithmetic mode: {mode}")
     parameter = _integer(parameter, "parameter")
@@ -155,6 +160,9 @@ def classify_triangular(mapping, mode="Primes", parameter=2) -> TriangularClassi
         temporary=cells * 16,
         components={"numbers and selection": cells * 9, "classification workspace": cells * 16},
     ))
+    if mode in PALINDROMIC_MODES:
+        require_memory(palindrome_memory_estimate(*mapping.integer_interval, cells,
+            primes=mode == "Palindromic Primes"))
     numbers = mapping.materialize()
     scalar_values = None
     if mode == "Primes":
@@ -177,6 +185,8 @@ def classify_triangular(mapping, mode="Primes", parameter=2) -> TriangularClassi
             & (numbers > 2)
             & prime_mask_for_values((numbers - 1) // 2)
         )
+    elif mode in PALINDROMIC_MODES:
+        selected = palindromic_mask(numbers, primes=mode == "Palindromic Primes")
     elif mode == "Coprimes with N":
         selected = np.gcd(np.abs(numbers), max(1, abs(parameter))) == 1
     elif mode == "Residues modulo N":

@@ -76,7 +76,9 @@
             "Residues modulo N",
             "Divisor count τ(n)",
             "Möbius μ(n)",
-            "GCD with N"
+            "GCD with N",
+            "Palindromic Numbers",
+            "Palindromic Primes"
           ]
         },
         "parameter": {

@@ -32,7 +32,7 @@ REQUIRED = frozenset(('configuration.json', 'data.csv', 'metrics.json'))
 SOURCE_FILES = (
     'triangular_export.py', 'triangular_export_schema.py', 'triangular_geometry.py',
     'triangular_mapping.py', 'triangular_layers.py', 'triangular_metrics.py',
-    'compact_metrics.py', 'atlas_engine.py', 'number_theory.py', 'memory_policy.py',
+    'compact_metrics.py', 'atlas_engine.py', 'number_theory.py', 'mode_catalog.py', 'memory_policy.py',
     'app_config.py', 'compute_backend.py', 'provenance.py', 'qt_app.py', 'grid_model.py',
 ) + tuple('schemas/triangular_export/' + n + '.schema.json'
           for n in ('configuration', 'metrics', 'provenance', 'visual', 'csv_tables'))

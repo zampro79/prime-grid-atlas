@@ -1,7 +1,8 @@
 # Triangular candidate guide: mathematics, use and reproducible export
 
 This guide describes the validated functional candidate for the **planned 1.2.0
-MINOR release**, based on commit `c755c1095862cd23bea850275ae78b435c0773b0`.
+MINOR release**, derived from pre-PAL commit `c755c1095862cd23bea850275ae78b435c0773b0`
+and the subsequent validated PAL candidate.
 The application still identifies itself as **1.1.0**. These documentation changes
 do not publish 1.2.0 or assign it a release date or DOI. The published 1.1.0
 citation and DOI remain unchanged. [README](../README.md),
@@ -96,7 +97,7 @@ are rejected by the application. Positive dimensions must also satisfy the
 configured volume/index/memory guards. Range-valid is not a promise of affordable
 primality sieving or factorization at arbitrarily large integers.
 
-## The thirteen arithmetic modes
+## The fifteen arithmetic modes
 
 Both geometries use the existing arithmetic definitions. Let `m=max(1,abs(p))`
 for parameter `p` in parameterized modes. The GUI enables **Parameter** only where
@@ -111,6 +112,8 @@ by mapping and compact coprime metrics. These two integers need not be equal.
 | Exact mode name | Selected predicate | Scalar value, parameter and boundary convention |
 |---|---|---|
 | Primes | n is prime | False for n<2; no mode parameter |
+| Palindromic Numbers | n>=0 and canonical base-10 digits read identically in reverse | Includes 0 only if in the admitted domain; no parameter; Boolean |
+| Palindromic Primes | n is prime and a decimal palindrome | Includes 2,3,5,7,11; excludes 1; no parameter; Boolean |
 | Twin primes | n and n+2 are prime | Selects the lower member; int64 partner overflow refused |
 | Sophie Germain primes | n and 2n+1 are prime | Int64 partner overflow refused |
 | Safe primes | n>2, n prime, (n-1)//2 prime | Guard on the lower int64 partner interval; no parameter |
@@ -254,7 +257,8 @@ is a separate stage, including for constant fields.
 `TriangularGeometry` owns widths/offsets/mapping identity; `TriangularLinearMapping`
 provides exact integers; `TriangularLayers` provides classification, accumulations
 and fixed-row sections; `triangular_metrics` uses compact hits and
-`compact_metrics`. No SciPy, new arithmetic predicate or spatial model is added.
+`compact_metrics`. No SciPy or new spatial model is added. The two PAL predicates are documented
+in the [PAL guide](palindromic_modes.md); canonical geometry is unchanged.
 Triangular computation is CPU-only; CUDA is **DEFER**, while the existing
 rectangular CUDA routing remains separate and not newly GPU-certified here.
 
@@ -492,7 +496,7 @@ GUI ranges or accumulation strategies other than streaming/block_layers=1.
 
 | Capability | Rectangular | Triangular candidate |
 |---|---|---|
-| Arithmetic modes | Supported:13 | Supported:13, same predicates |
+| Arithmetic modes | Supported:15 | Supported:15, same predicates |
 | Placement | Supported:14 | Supported:Linear; alternatives not supported |
 | XY layer / accumulation | Supported | Supported, compact valid domain |
 | XZ | Slice/row-axis accumulation supported | Fixed logical-row section only |
@@ -527,3 +531,14 @@ triangular features are not retrospectively attributed to them. Research III is
 separate and not completed by these application features. The previous-repository
 archive is not integrated here; case-insensitive collisions, test/compile isolation,
 packaging and integrity require a separately authorized HIST06 step.
+
+## PAL extension scope
+
+Both PAL modes preserve original integer positions, including unselected cells.
+Triangular remains Linear-only, with integral/blocked/streaming accumulations,
+XY counts/hits/frequencies and fixed-row XZ. Metric contract 14GB-1 and valid-cell
+denominators are unchanged; phi(N)/N is descriptive, not predicted PAL density.
+Namespace 1.0 configuration now admits 15 exact identifiers. Earlier readers
+may reject the new identifiers; no forward-compatibility guarantee is made.
+Rectangular FFT qualification adds no triangular FFT or CUDA capability.
+The pre-PAL validation counts above are historical; the [PAL qualification](palindromic_modes.md#qualification-and-risks) reports the later campaign separately.
