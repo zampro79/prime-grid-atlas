@@ -18,8 +18,11 @@ The verified CPU regression runs reproduce the recorded CSV baselines byte-for-b
 
 ## Validation and engineering limitations
 
-- **CUDA:** real CUDA execution/equivalence was not validated in the release
-  preparation environments; mocked routing tests are not GPU validation.
+- **CUDA:** the published 1.1.0 preparation did not validate real CUDA. The later
+  planned-1.2.0 CUDA-04 campaign qualified existing rectangular routes on RTX
+  5060 Laptop; CUDA-V author display acceptance is 8/8 PASS. This is scoped
+  hardware evidence, not universal NVIDIA compatibility, new PAL GPU support
+  or triangular CUDA. Mocked routing tests alone are not hardware validation.
 - **Platforms:** candidate validation was performed on Linux. Simulated missing
   POSIX APIs do not establish validation on Windows, macOS or other platforms.
 - **Concurrency:** thread safety is not certified. Global configuration, caches
@@ -108,3 +111,26 @@ Pillow environment condition only for the tested scope. It does not close
 R08-08, extend D01/D02/D03 pre-PAL risk acceptance, certify hardware CUDA, or
 record final PAL author acceptance. T14-GUI-MEM-01 stays CLOSED only for the
 eager-tooltip defect; general memory-budget risk stays OPEN.
+
+## Candidate CUDA local-entropy correction
+
+The tested CuPy API lacks `errstate`; the old shared entropy kernel raised and
+fell back to CPU. CUDA-03's safe zero-probability logarithm handling preserves
+Shannon definitions, denominators, quantization and padding. CUDA-04 observed
+real GPU execution without fallback in 140 entropy configurations, old/new CPU
+byte identity and a maximum 4.44×10^-16 CPU/GPU and GPU/oracle difference. The
+author subsequently approved backend and correction in CUDA-V (8/8, no
+observations). This records technical resolution and author acceptance; final
+consolidation is reserved for CUDA-K. It does not close or downgrade R08-08 or
+the OPEN general memory-budget risk. See the
+[manual's qualified scope](doc/software_manual.md#cuda-qualification-for-the-planned-120-candidate).
+
+The earlier mixed CUDA 12/13 library-resolution failure is an observed diagnostic
+case, not a universal incompatibility or a reason to prescribe system driver
+changes. Import success is not a full probe. CuPy pool reservation is not by
+itself a leak; live cache, used/reserved pool and physical VRAM differ. No OOM in
+bounded tests does not establish a universal memory bound. Current numerical
+calls can defer cancellation or close until they return, including internal
+sieve work. J-UI-001 stays nonblocking, T14-GUI-MEM-01 CLOSED for eager tooltips,
+and PAL03-D01/D02 CLOSED in their existing scopes. No other risk is closed by
+CUDA acceptance.

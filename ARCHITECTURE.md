@@ -122,6 +122,17 @@ This is a dependency/data-flow diagram, not a claim that every path runs every s
 
 `prime_grid_metrics` converts hits to int32, truncates hits/bases to their common length and expects dimensions compatible with that field for entropy. Its count/GCD/histogram calculations use NumPy; entropy/gradient/FFT wrappers may use CuPy. `RANDOM_BASELINE_TRIALS=12` is the direct function default; the engine normally passes `AppConfig.baseline_trials` explicitly. Both must be reviewed if defaults change.
 
+CUDA-03 corrected the shared `_local_entropy_grid` API incompatibility:
+`xp.errstate` raised on tested CuPy and triggered the existing CPU retry. The
+kernel now forms a positive logarithm argument (1 for p=0), evaluates `log2` in
+place, and multiplies by the original -p. Zero terms remain zero; quantization,
+clipping, replicated 3×3 edges, p=count/9 and the Shannon sum in bits are
+unchanged. No triangular global-entropy or 14GB-1 definition changed. CUDA-04's
+140 cases retained byte-identical old/new CPU outputs and observed at most
+4.44×10^-16 CPU/GPU and GPU/oracle differences, without GPU fallback. This finite
+bound is not a guarantee for all inputs. See the
+[qualified scope](doc/software_manual.md#cuda-qualification-for-the-planned-120-candidate).
+
 ### `number_theory.py`
 
 - **Responsibility:** CPU sieve, scalar primality/factorization and arithmetic predicates/functions.
@@ -151,6 +162,15 @@ Spherical coordinates use θ=2π(x+0.5)/X+z·rotation·π/180, h=1−2(y+0.5)/Y,
 - **Scientific relevance:** Auto uses element count ≥ configured threshold (default 65,536); GPU forces acceleration only when probing succeeds. Failure disables CUDA for the process and supported callers retry CPU. Requested GPU is not evidence of actual GPU execution.
 
 The probe tests reductions, sqrt/log2, padding, FFT and sieve-like slicing. A cached device sieve uses small CPU primes. Scan releases unused plans/pools every 128 pairs and on exit. OpenGL is a separate rendering backend. No end-to-end GPU residency is implemented; engine outputs are NumPy arrays and random draws are NumPy CPU draws.
+
+The scoped CUDA-04 hardware qualification and later CUDA-V author approval
+cover the existing routes, not new device capabilities. Four prime families
+classify through CuPy; nine legacy modes retain CPU classifiers with eligible
+GPU metrics. PAL stays CPU (GPU refused); triangular CUDA DEFER. Auto is
+unchanged. Requested/available backend and per-operation evidence remain
+distinct, including unattributed cached results. The manual's
+[capability matrix](doc/software_manual.md#arithmetic-capability-matrix) lists
+exact mode names and the measured environment, memory and benchmark limits.
 
 ### `app_config.py`
 

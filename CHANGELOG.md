@@ -21,6 +21,23 @@ updates are reserved for a separately authorized release step.
 - GUI geometry controls, centralized invalid-state handling, compact scientific
   metric presentation, and triangular export/configuration Actions.
 
+### Fixed
+
+- Restore existing rectangular CUDA local entropy without `cupy.errstate`;
+  safe zero-probability logarithms preserve Shannon definitions, p=count/9,
+  replicated 3×3 boundaries and the unchanged scientific contracts. This is
+  a compatibility correction, not the introduction of CUDA into PGA.
+- Qualify the isolated CUDA 12.9/CuPy 14.1.1 environment on RTX 5060 Laptop:
+  CUDA-04's 140 entropy cases and 290 application equivalence cases; suite CUDA
+  282 PASS/1 skip and CPU 279 PASS/4 skips out of 283 each; original hardware
+  group 3 PASS/0 skip, Save FFT GUI and 16 lifecycle processes. CUDA-V author
+  display review reported 8/8 PASS with no observations. Overlapping campaigns
+  are not summed as unique checks; no universal GPU or thread-safety claim.
+  Four legacy classifiers use GPU, nine remain CPU with eligible GPU metrics;
+  PAL GPU unsupported, triangular CUDA DEFER. R08-08 HIGH/OPEN and general
+  memory-budget OPEN remain. Final Git consolidation is reserved for CUDA-K.
+  See the [qualified environment, benchmark and limits](doc/software_manual.md#cuda-qualification-for-the-planned-120-candidate).
+
 ### Improvements and identified corrections
 
 - PAL-03-C: precise FFT dependency diagnostics; neutral invalid canvas, stale

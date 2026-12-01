@@ -214,11 +214,13 @@ contains Boolean hits/frequencies. The richer legacy views below are Rectangular
 
 Auto/GPU routing below concerns the established Rectangular path. Triangular
 always computes on CPU; its GPU selector is rejected/restored, not evidence of
-triangular GPU execution. Real CUDA equivalence was not validated by these audits.
+triangular GPU execution. The later CUDA-04 campaign qualified the existing
+rectangular routes on the hardware and within the scope recorded below.
+PAL CPU/Auto and explicit GPU refusal remain separate contracts.
 
 ### Auto
 
-Uses the GPU above `Auto GPU threshold` (65,536 elements by default) and the CPU for smaller matrices. This is the recommended mode for normal use: it avoids transfer and CUDA kernel overhead when the workload is too small to compensate for it.
+Uses the GPU at or above `Auto GPU threshold` (65,536 elements by default) and the CPU for smaller matrices. This is the recommended mode for normal use: it avoids transfer and CUDA kernel overhead when the workload is too small to compensate for it.
 
 ### CPU
 
@@ -249,6 +251,168 @@ python -c "from compute_backend import configure_backend,backend_error; print(co
 ```
 
 A CUDA 12.x runtime supplied by `cupy-cuda12x` can work with a driver exposing a later CUDA version. `CUDA Root: None` and the absence of `nvcc` are not errors if CuPy finds the runtime, headers, NVRTC and cuFFT in the virtual environment.
+
+### CUDA qualification for the planned 1.2.0 candidate
+
+This is qualification of the existing rectangular backend, not the introduction
+of CUDA into PGA. Fifteen arithmetic modes, 14 rectangular placements and
+triangular Linear retain their existing contracts. Select `GPU` to request
+eligible CuPy operations; this does not move the whole pipeline or every
+classifier to the device. Engine outputs remain NumPy arrays. `CPU` forces
+NumPy. `Auto` keeps the existing per-operation element threshold (default
+65,536); small arrays can legitimately use CPU while CUDA is available.
+
+#### Arithmetic capability matrix
+
+| Mode | Rectangular classifier | Subsequent rectangular metrics | Triangular |
+|---|---|---|---|
+| Primes | GPU prime mask when eligible; CPU otherwise | Existing eligible CuPy routes | CPU, Linear |
+| Twin primes | GPU prime mask when eligible; CPU otherwise | Existing eligible CuPy routes | CPU, Linear |
+| Sophie Germain primes | GPU prime mask when eligible; CPU otherwise | Existing eligible CuPy routes | CPU, Linear |
+| Safe primes | GPU prime mask when eligible; CPU otherwise | Existing eligible CuPy routes | CPU, Linear |
+| Coprimes with N | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| Square-free numbers | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| Semiprimes | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| Prime powers | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| Multiples of k | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| Residues modulo N | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| Divisor count τ(n) | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| Möbius μ(n) | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| GCD with N | CPU by contract | Existing eligible CuPy routes | CPU, Linear |
+| Palindromic Numbers | CPU only; Auto explicitly CPU; GPU refused | Existing PAL restrictions, no GPU extension | CPU, Linear |
+| Palindromic Primes | CPU only; Auto explicitly CPU; GPU refused | Existing PAL restrictions, no GPU extension | CPU, Linear |
+
+Four legacy families have GPU classifiers; nine legacy modes retain CPU
+classification with applicable existing GPU metrics. Gradient, local entropy,
+entropy edges, FFT and coprime-control masks can use their established CuPy
+routes; count/GCD/histogram work inside `prime_grid_metrics` stays CPU. This is
+not end-to-end GPU acceleration. CPU work required by a mode or by Auto is not
+an error fallback. Unavailability or a handled CUDA failure can disable GPU and
+retry supported rectangular operations on CPU; inspect diagnostics. Unsupported
+PAL GPU is explicitly refused, not silently retried. CUDA triangular remains
+**DEFER**; triangular local entropy/FFT are not implemented. For generic
+triangular controls and their refusal order, see [Known Issues](../KNOWN_ISSUES.md#j-ui-001--generic-controls-in-triangular).
+
+Backend requested, backend available and backend actually observed are distinct.
+Existing provenance may retain `effective_backend: null` and
+`not_observed_per_operation`; do not infer device execution for every operation
+from the selector, a cached result or successful CuPy import. CUDA-04 used
+external traces, hardware checks and synchronized numeric comparisons as
+separate evidence, without changing provenance formats.
+
+#### Qualified environment and installation diagnosis
+
+The following versions describe one tested isolated Linux environment, **not new
+universal minimum requirements**. Continue to use the official requirements
+profiles; none was changed by this qualification.
+
+| Component | Observed qualified value |
+|---|---|
+| Device | NVIDIA GeForce RTX 5060 Laptop GPU, compute capability 12.0 |
+| NVIDIA driver | 620.73.04; Driver API 13.5 |
+| Python / NumPy | 3.14.10 / 2.5.3 |
+| CuPy distribution | cupy-cuda12x / CuPy 14.1.1 |
+| cuda-toolkit distribution | 12.9.2.0 |
+| CUDA runtime | 12.9.79; runtime API 12090 |
+| NVRTC | 12.9.86; API 12.9 |
+| Runtime headers | CUDA 12.9; CUDART_VERSION 12090 |
+| cuFFT | 11.4.1.4; API 11401 |
+| Dependency consistency | pip check PASS |
+
+The driver API version is not the runtime toolkit version. The qualified process
+loaded toolkit libraries and headers from its isolated environment, with system
+driver libraries and no CUDA 13 toolkit or personal-environment libraries in
+the checked maps. An earlier mixed CUDA 12/13 stack imported CuPy but did not
+complete the application's probe. This is an observed library-resolution case,
+not proof that every mixed installation fails or that the system driver must
+be replaced. Match runtime, NVRTC, headers and cuFFT; use an isolated environment
+and the diagnostics above. Successful `import cupy` alone is insufficient:
+the probe must complete allocation/reduction, padding, FFT and sieve operations.
+No permanent `LD_LIBRARY_PATH` adjustment, new launcher, system toolkit change
+or driver change is prescribed. The qualified CUDA 12 profile was sufficient;
+no substantive requirements/procedure discrepancy requiring a dependency change
+was found. Any future such discrepancy needs a separate decision.
+
+#### Local-entropy compatibility correction
+
+The previous shared entropy kernel used `xp.errstate`, which is not provided by
+the tested CuPy API. The resulting exception disabled CUDA and invoked the
+existing CPU retry, even after a successful initial GPU probe. The correction
+uses a safe positive argument of 1 only where p=0 before evaluating `log2`, then
+multiplies by the original probability. Thus the zero term remains zero;
+`where` is not relied on to short-circuit an unsafe logarithm. The shared
+NumPy/CuPy implementation keeps the same bin quantization, clipping, 3×3
+edge-replicated window, p=count/9, base-2 Shannon sum and output normalization
+(no new [0,1] normalization). This rectangular local entropy is distinct from
+the compact triangular global hit-histogram entropy; metric contract 14GB-1
+is unchanged.
+
+CUDA-04 repeated 98 cases and added 42, for 140 configurations. The former and
+corrected CPU outputs were byte-identical in both tested environments. Maximum
+observed CPU/GPU and GPU/independent-oracle differences were 4.44×10^-16;
+requested GPU cases had no fallback. These are observed finite-case errors,
+not a universal precision guarantee. Technical correction and CUDA-V author
+approval are recorded; final Git consolidation is reserved for CUDA-K.
+
+#### Representative pipeline benchmark
+
+On the qualified RTX 5060 Laptop environment, Rectangular Primes, parameter 2,
+Start=1, Linear, XY, accumulation through the last of eight layers was measured
+with explicit CPU or GPU selection. Each size/backend had three iterations:
+iteration 0 was the first invocation for that size and was excluded from the
+**arithmetic mean** of the two warm iterations below. It is not a median or a
+claim that every first-size invocation starts a fresh process/context.
+
+| X×Y×Z | Cells | CPU warm mean ms | GPU warm mean ms |
+|---|---:|---:|---:|
+| 32×32×8 | 8,192 | 3.245 | 5.647 |
+| 128×128×8 | 131,072 | 5.761 | 7.235 |
+| 256×256×8 | 524,288 | 12.140 | 10.406 |
+
+The full measured pipeline is `projection` plus all `prime_grid_metrics`,
+including its entropy/FFT work; device phases are synchronized, and projection
+includes mapping and required transfers. Separately timed entropy, FFT and CPU
+accumulation phases are not added again. Raw H2D/D2H primitive timings are
+separate microbenchmarks, not the PGA pipeline. Process RSS is a cumulative
+high-water mark, not a phase allocation increment. Launch/transfer costs can
+make GPU slower; these three configurations do not define a universal crossover
+or justify changing Auto policy.
+
+#### Memory, regressions and author acceptance
+
+CUDA reported 8,145,141,760 bytes (about 7,768 MiB) of device memory to the process;
+available free memory varied with driver/context and other processes. Two
+4 MiB diagnostic arrays occupied 8 MiB: deleting them reduced pool used bytes
+to zero while reserved blocks remained until explicitly freed. In the small
+pipeline tests the final 98,816-byte pool allocation included an intentional
+live 98,305-byte prime sieve. Array bytes, pool used bytes, reserved blocks and
+global free VRAM are different measurements. Unused-cache release need not free
+live cached arrays. No OOM occurred in these controlled cases; the general
+memory budget remains **OPEN**, without a global RSS/VRAM or leak-free guarantee.
+
+CUDA-04's CUDA suite ran 283 tests: 282 PASS and one skip for a test requiring
+Matplotlib to be absent in an environment where it was installed. Its CPU suite
+ran 283: 279 PASS and four skips, namely three hardware tests because CuPy was
+absent plus that same absent-Matplotlib test. The original hardware group ran
+3 PASS, 0 FAIL, 0 SKIP. There were 290 application CPU/GPU equivalence cases
+(134 repeated + 156 new), 14 placements and 13 legacy modes; the 140 entropy
+cases are a separate campaign, not additional unique application cases.
+Compileall, Research I/II verifiers, relevant PAL oracles, schema validation
+with standard jsonschema 4.26.0, export/replay and Save FFT GUI passed.
+
+Sixteen fresh lifecycle processes exercised eight controlled scenarios twice,
+including real GPU ScanWorker cancellation/close, controlled late-result discard,
+CPU triangular export after GPU use, and return to CPU/cache release. Offscreen
+GUI and Save FFT tests are not interactive OpenGL certification. Synchronous
+numeric rendering can defer a queued close until it returns, and cancellation
+can wait for the current sieve call; no immediate internal-sieve cancellation
+is guaranteed. These finite checks do not resolve R08-08 **HIGH/OPEN**.
+
+Separately, the author declared CUDA-V **8/8 PASS on a real display**, approving
+the CUDA backend and local-entropy correction with no observations. This is
+reported author acceptance, not extra automated tests or invented manual logs.
+The candidate remains version 1.1.0, planned 1.2.0 unpublished; documentation
+review and CUDA-K consolidation are separate from publication authorization.
 
 ## 8. FFT
 

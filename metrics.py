@@ -90,8 +90,11 @@ def _local_entropy_grid(values, dim_x, dim_y, bins, xp, use_gpu):
                 counts[b] += window == b
 
     probs = counts.astype(xp.float64) / 9.0
-    with xp.errstate(divide="ignore", invalid="ignore"):
-        entropy_terms = xp.where(probs > 0, -probs * xp.log2(probs), 0.0)
+    # Zero probabilities contribute zero; select a safe log argument before
+    # evaluation, since where does not short-circuit and CuPy has no errstate.
+    entropy_terms = xp.where(probs > 0, probs, 1.0)
+    xp.log2(entropy_terms, out=entropy_terms)
+    entropy_terms *= -probs
 
     entropies = entropy_terms.sum(axis=0)
     return to_numpy(entropies).ravel() if use_gpu else entropies.ravel()

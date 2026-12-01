@@ -88,7 +88,15 @@ Consequently, the same mode, palette or image title does not establish that two 
 
 Use **IMPLEMENTED**, **OBSERVED**, **HYPOTHESIZED** and **PROVEN** explicitly. A large difference from one baseline does not establish a new prime property or statistical significance. Structural score is beauty minus the uniform-null mean, and can retain modular effects. Residual norms mix unstandardized quantities. Finite depth, density, aspect ratio, boundary handling and selection of scan maxima affect interpretation.
 
-The Phase I audit records a fixed scalar-FFT cache corruption bug and three then-open expectations. Release preparation resolved spectral-entropy reflection invariance, int64 interval rejection and cached safety-limit enforcement with ordinary regression tests. CUDA equivalence still requires actual hardware, and offscreen Qt does not validate interactive OpenGL.
+The Phase I audit records a fixed scalar-FFT cache corruption bug and three then-open expectations. Release preparation resolved spectral-entropy reflection invariance, int64 interval rejection and cached safety-limit enforcement with ordinary regression tests. The later CUDA-04 campaign supplies scoped actual-hardware equivalence for the
+existing rectangular routes on RTX 5060 Laptop; CUDA-V separately records
+author display acceptance (8/8). Offscreen Qt does not validate interactive
+OpenGL, and this campaign is not universal hardware certification. See the
+[qualified backend scope](doc/software_manual.md#cuda-qualification-for-the-planned-120-candidate).
+CUDA-03 application changes remain metrics.py and its local-entropy test,
+not yet committed; CUDA-D changes documentation only. Final consolidation is
+reserved for CUDA-K, not publication. PAL GPU is unsupported; triangular CUDA
+DEFER; R08-08 HIGH/OPEN and the general memory budget OPEN are preserved.
 
 ## Working and publication context
 

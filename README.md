@@ -83,7 +83,10 @@ The following established rectangular features are preserved:
 - Fourteen placements, descriptive parameter scans and Cartesian/spherical 3D.
 - Native CSV/configuration/PNG exports and provenance sidecars on supported paths.
 - Defensive cache copies and preventive operation-local memory budgets.
-- NumPy CPU computation and optional CuPy routing; real CUDA is not validated here.
+- NumPy CPU computation and optional CuPy routing; the planned 1.2.0 candidate
+  has scoped real-hardware CUDA qualification on RTX 5060 Laptop. See the
+  [backend matrix and qualified environment](doc/software_manual.md#cuda-qualification-for-the-planned-120-candidate);
+  PAL GPU is unsupported and triangular CUDA remains DEFER.
 
 ## Mathematical framework
 
@@ -195,6 +198,18 @@ Run operations sequentially, increase requests cautiously and verify interrupted
 exports. Large Start/mode values can matter as much as grid size.
 
 ## Validation
+
+The later CUDA-04 campaign validated the existing rectangular CUDA routes and
+local-entropy compatibility correction: 140 independent entropy cases, 290
+application CPU/GPU equivalence cases across 14 placements and 13 legacy modes,
+and 16 targeted lifecycle processes. The CUDA environment ran 283 tests
+(282 PASS, one justified skip); the CPU environment ran 283 (279 PASS, four
+justified skips). The author separately reported CUDA-V **8/8 PASS** on a real
+display, approving the backend and entropy correction with no observations.
+These finite, overlapping campaigns are not summed as unique observations or
+certification of every NVIDIA GPU. Final consolidation is reserved for CUDA-K;
+1.2.0 is not published. See the [qualified scope and limits](doc/software_manual.md#cuda-qualification-for-the-planned-120-candidate).
+
 
 For the functional triangular candidate, STEP 14J recorded 254 tests (253 passed,
 one expected CUDA skip); repeated 474 datasets/820,209 comparisons/474 roundtrips;
