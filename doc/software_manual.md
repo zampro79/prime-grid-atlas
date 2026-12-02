@@ -1,8 +1,7 @@
 # Prime Grid Atlas — Software manual
 
-Published baseline and current application label: **1.1.0**. This manual also
-documents the validated candidate for **planned 1.2.0 MINOR**, not a published
-release. Read the [triangular guide](triangular_geometry.md) for its complete
+Published baseline: **1.1.0**. Authorized local candidate runtime: **1.2.0 MINOR**,
+not a published release. This manual documents the qualified functional scope. Read the [triangular guide](triangular_geometry.md) for its complete
 mathematics, fifteen modes, compact metrics, GUI procedure, bundle formats,
 examples and capability matrix. The historical Italian original remains unchanged.
 
@@ -12,7 +11,7 @@ This English translation includes owner-approved clarifications following the sc
 
 ## 1. Purpose
 
-Prime Grid Atlas is an interactive environment for exploring modular embeddings, primality masks and coprime structures. Published `1.1.0` is the current label; `1.0.0` remains the first official release. The triangular functional candidate is documented without changing that runtime label. It uses:
+Prime Grid Atlas is an interactive environment for exploring modular embeddings, primality masks and coprime structures. Published `1.1.0` remains the baseline; the local candidate reports `1.2.0`. `1.0.0` remains the first official release. It uses:
 
 - PySide6 for the tabbed interface;
 - NumPy as the required numerical backend;
@@ -411,8 +410,8 @@ is guaranteed. These finite checks do not resolve R08-08 **HIGH/OPEN**.
 Separately, the author declared CUDA-V **8/8 PASS on a real display**, approving
 the CUDA backend and local-entropy correction with no observations. This is
 reported author acceptance, not extra automated tests or invented manual logs.
-The candidate remains version 1.1.0, planned 1.2.0 unpublished; documentation
-review and CUDA-K consolidation are separate from publication authorization.
+The release-preparation candidate reports 1.2.0, unpublished. The preceding
+validation records retain their original runtime labels and CUDA-K identity.
 
 ## 8. FFT
 

@@ -1,10 +1,10 @@
 # Prime Grid Atlas
 
-**Published baseline: 1.1.0. Documentation for the planned 1.2.0 MINOR candidate.**
+**Local release candidate: 1.2.0 MINOR — unpublished. Published baseline: 1.1.0.**
 
 The functional candidate adds a compact triangular geometry alongside the
-rectangular laboratory. Its application version remains **1.1.0** until a
-separately authorized release step; **1.2.0 is not published**. The
+rectangular laboratory. Its authorized candidate application version is **1.2.0**;
+**1.2.0 is not published**. The
 [triangular guide](doc/triangular_geometry.md) specifies its mathematics, modes,
 metrics, controls, export contracts, examples and capability matrix.
 
@@ -273,9 +273,10 @@ Research I provenance. See also [release notes](RELEASE_NOTES_v1.1.0.md).
 
 ## Citation
 
-[CITATION.cff](CITATION.cff) provides the citation metadata for **version 1.1.0**:
-DOI **10.5281/zenodo.24573039**, author **zampro79**, and author-authorized
-`date-released` **2026-11-27**. Cite the version used in your work.
+[CITATION.cff](CITATION.cff) identifies the **unpublished 1.2.0 candidate**, author
+**zampro79**, without an unassigned DOI or publication date. Cite the version
+actually used and retain its file manifest. The published **1.1.0** retains DOI
+**10.5281/zenodo.24573039** and citation date **2026-11-27**.
 
 The original publication remains:
 
@@ -290,8 +291,9 @@ version family; it is distinct from both version-specific DOIs. The
 ## License and authorship
 
 Copyright (c) 2026 **zampro79**, original author of Prime Grid Atlas.
-[MIT License](LICENSE); dependencies retain their own licenses, including Qt/PySide6
-terms. See [CONTRIBUTING.md](CONTRIBUTING.md). Publication requires a separate
+[MIT License](LICENSE) applies to software and relevant legacy materials.
+New ICR exposition is CC BY 4.0 with legacy quotations retaining MIT; see
+[license scope](LICENSE_SCOPE_v1.2.0.md). Dependencies retain their own licenses, including Qt/PySide6 terms. See [CONTRIBUTING.md](CONTRIBUTING.md). Publication requires a separate
 explicit author decision.
 
 ## Palindromic modes in the unpublished candidate
@@ -300,3 +302,15 @@ The [palindromic guide](doc/palindromic_modes.md) documents the two decimal
 populations, fifteen-mode catalog (5/5/5), CPU/Auto policy, resource limits,
 rectangular FFT qualification and current-result export protections. These
 additions do not change the published 1.1.0 release or Research I/II.
+
+## Local 1.2.0 release preparation
+
+See [English release notes](RELEASE_NOTES_v1.2.0.md),
+[note italiane](RELEASE_NOTES_v1.2.0.it.md),
+[release gates](RELEASE_CHECKLIST_v1.2.0.md),
+[distribution identity](DISTRIBUTION_v1.2.0.md) and
+[complementary license scopes](LICENSE_SCOPE_v1.2.0.md).
+ICR corpus runtime-1.1.0 statements identify the frozen documentary snapshot;
+the corpus remains byte-identical. Research III v1.0.0 is locally consolidated,
+unpublished, separate from the software ZIP, with exact computational reference
+CUDA-K e1d23572cacbb345db090a229246a22f4ed42615.

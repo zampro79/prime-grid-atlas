@@ -27,9 +27,9 @@ not final release assets.
 ## Release identity
 
 - Author and copyright holder: `zampro79`
-- Version: `1.1.0`
-- Release title: `Integrity, Reproducibility & Reliability Update`
-- License: `MIT`
+- Candidate version: `1.2.0` (unpublished); published baseline: `1.1.0`
+- Candidate release title: `Prime Grid Atlas 1.2.0 — Triangular geometry, palindromic modes and qualified CUDA`
+- Software license: `MIT`; ICR original exposition: `CC-BY-4.0`, scoped in LICENSE_SCOPE_v1.2.0.md
 - Repository: `https://github.com/zampro79/prime-grid-atlas`
 - Original v1.0.0 version DOI: `10.5281/zenodo.24546973`
 - Version 1.1.0 DOI: `10.5281/zenodo.24573039`

@@ -1,6 +1,7 @@
 # Palindromic arithmetic modes — unpublished 1.2.0 candidate
 
-The published baseline and runtime label remain **1.1.0**. This guide describes
+The published baseline remains **1.1.0**; the unpublished release candidate
+reports **1.2.0**. This guide describes
 PAL-02/PAL-03-C on documentation base
 `5abf339316fb404cbb4e9189d72d283ed39a583b`, not a published 1.2.0 release.
 The [manual](software_manual.md), [triangular guide](triangular_geometry.md),

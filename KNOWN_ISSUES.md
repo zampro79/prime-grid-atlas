@@ -1,6 +1,6 @@
 # Known Issues — 1.1.0 baseline and planned 1.2.0 candidate
 
-The application still reports 1.1.0. Planned 1.2.0 is not published. For that
+The local candidate reports 1.2.0; published baseline 1.1.0 remains intact. For that
 candidate the author conditionally accepted R08-08 **HIGH/OPEN**, accepted the
 general memory-budget risk as an **OPEN documented limitation**, and approved
 documentary handling of J-UI-001. Acceptance does not close or downgrade risks,

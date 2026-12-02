@@ -5,7 +5,7 @@ For the planned 1.2.0 candidate, the
 contains small verified CPU/Linear examples, configuration roundtrip and native
 bundle replay. It generates fresh temporary outputs, not a new large example
 archive. The two authentic offscreen candidate figures are indexed under
-[screenshots](../screenshots/README.md). Application version remains 1.1.0;
+[screenshots](../screenshots/README.md). Historical figures retain runtime 1.1.0; the local application candidate reports 1.2.0;
 1.2.0 publication is not authorized.
 
 See [Prime Grid Atlas 1.1.0 examples](release-1.1.0/README.md), their [complete gallery](release-1.1.0/GALLERY.md) and [validation](release-1.1.0/VALIDATION.md). The seven demonstrations identify application source S, not a later documentation commit.

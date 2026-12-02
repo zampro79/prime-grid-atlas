@@ -36,7 +36,7 @@ The ZIP passed decompression testing and its extracted tree was compared with a
 fresh `git archive` of annotated tag `v1.0.0`: no path or byte differences were
 found. Previously excluded local historical materials are absent.
 
-## Future versions
+## Historical 1.1.0 preparation procedure
 
 Do not create an independent upload for the same project or enable automatic
 GitHub ingestion without proving association with this existing concept record.
@@ -68,10 +68,11 @@ GitHub ingestion or create a duplicate concept record through metadata maintenan
 
 ## Version 1.1.0 identity
 
-The application identifies itself as **1.1.0 — Integrity, Reproducibility &
+The published baseline identifies itself as **1.1.0 — Integrity, Reproducibility &
 Reliability Update**. Its version DOI is **10.5281/zenodo.24573039**, within
-concept DOI **10.5281/zenodo.24546972**. `CITATION.cff` records the version
-identifier and the author-authorized `date-released` **2026-11-27**.
+concept DOI **10.5281/zenodo.24546972**. The published citation records that version
+identifier and author-authorized date **2026-11-27**; candidate CFF now identifies
+unpublished 1.2.0 without a new DOI/date.
 
 | Identifier | Meaning |
 |---|---|
@@ -92,3 +93,12 @@ keeping the issue open. That acceptance does not authorize publication. See [Kno
 [1.1.0 checklist](RELEASE_CHECKLIST_v1.1.0.md).
 
 Local metadata maintenance does not itself authorize GitHub or Zenodo operations.
+
+## Unpublished 1.2.0 local candidate
+
+Runtime/candidate CFF version 1.2.0, no assigned version DOI or date. The historical
+1.1 preparation sequence above is not authorization for a new draft now. Future
+publication must remain in concept series 10.5281/zenodo.24546972, preserve 1.1.0
+record 24573039 and carry the same verified ZIP as GitHub. Mixed licensing is
+scoped in LICENSE_SCOPE_v1.2.0.md. Research III has a separate future scientific
+deposit, not embedded here. Every DOI/date/tag/platform step needs its own gate.

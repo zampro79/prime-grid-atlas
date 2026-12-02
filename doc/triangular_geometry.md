@@ -3,8 +3,8 @@
 This guide describes the validated functional candidate for the **planned 1.2.0
 MINOR release**, derived from pre-PAL commit `c755c1095862cd23bea850275ae78b435c0773b0`
 and the subsequent validated PAL candidate.
-The application still identifies itself as **1.1.0**. These documentation changes
-do not publish 1.2.0 or assign it a release date or DOI. The published 1.1.0
+The local release-preparation application identifies itself as **1.2.0**. This
+does not publish 1.2.0 or assign it a release date or DOI. The published 1.1.0
 citation and DOI remain unchanged. [README](../README.md),
 [manual](software_manual.md), [architecture](../ARCHITECTURE.md) and
 [Known Issues](../KNOWN_ISSUES.md) provide the surrounding context.
@@ -437,7 +437,7 @@ colour, if selected instead, would not replace these Boolean accumulation counts
 
 The following is an executable API procedure from the repository root using the
 existing application dependencies. It is not a new command-line interface.
-`APP_VERSION` remains1.1.0 until a separately authorized version step. A standalone
+`APP_VERSION` is1.2.0 in the authorized unpublished release candidate. A standalone
 headless caller may pass the actual version explicitly without importing Qt.
 Paste it into a Python session started at the repository root, or execute it
 with `python -c`. An externally saved script needs the checkout explicitly on

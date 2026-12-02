@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-Prime Grid Atlas is a desktop environment for experimental mathematics: it places consecutive integers in finite volumes, selects arithmetic subsets, visualizes slices and accumulated occupancy, and compares descriptive metrics against explicit controls. The current application version is `1.1.0`; the first official release remains `1.0.0`. See [VERSIONING.md](VERSIONING.md) for the project's version convention.
+Prime Grid Atlas is a desktop environment for experimental mathematics: it places consecutive integers in finite volumes, selects arithmetic subsets, visualizes slices and accumulated occupancy, and compares descriptive metrics against explicit controls. The local candidate application version is `1.2.0` (unpublished); the first official release remains `1.0.0`. See [VERSIONING.md](VERSIONING.md) for the project's version convention.
 
 The central research question is:
 
@@ -32,7 +32,7 @@ The [manual](doc/software_manual.md) describes interaction but has known qualifi
 
 The functional candidate `c755c1095862cd23bea850275ae78b435c0773b0` adds the
 [compact triangular domain](doc/triangular_geometry.md) without changing the
-published application label 1.1.0. Planned 1.2.0 MINOR is not published. Its odd-X,
+published 1.1.0 baseline. STEP 14L authorizes candidate runtime 1.2.0 MINOR, unpublished. Its odd-X,
 independent Y/Z, CPU/Linear scope has separate metrics/export contracts and no
 triangular random/spatial/FFT/3D/scan features. The table and rectangular formulas
 below describe the established rectangular path; do not apply `XYZ`, `XY` steps
@@ -132,3 +132,15 @@ is documentation base `5abf339316fb404cbb4e9189d72d283ed39a583b` plus the uncomm
 PAL-02/PAL-03-C implementation. [PAL contracts](doc/palindromic_modes.md) cover
 the two Boolean populations and their scope. No scientific definitions, runtime
 version or published Research I/II results are changed.
+
+## Local 1.2.0 release preparation
+
+See [English release notes](RELEASE_NOTES_v1.2.0.md),
+[note italiane](RELEASE_NOTES_v1.2.0.it.md),
+[release gates](RELEASE_CHECKLIST_v1.2.0.md),
+[distribution identity](DISTRIBUTION_v1.2.0.md) and
+[complementary license scopes](LICENSE_SCOPE_v1.2.0.md).
+ICR corpus runtime-1.1.0 statements identify the frozen documentary snapshot;
+the corpus remains byte-identical. Research III v1.0.0 is locally consolidated,
+unpublished, separate from the software ZIP, with exact computational reference
+CUDA-K e1d23572cacbb345db090a229246a22f4ed42615.

@@ -4,7 +4,7 @@
 
 Prime Grid Atlas uses **Semantic Versioning (MAJOR.MINOR.PATCH)** to communicate compatibility, including scientific compatibility. Assess every change; never update version strings without explicit owner confirmation. Documentation-only maintenance normally requires no application version change.
 
-The current application label is **`1.1.0`**. The canonical first official release remains **`1.0.0`**. The current label is stored in `qt_app.APP_VERSION` and repeated independently in documentation, citation metadata and a regression assertion. Normal numeric components do not contain leading zeroes, in accordance with [Semantic Versioning 2.0.0, rule 2](https://semver.org/#spec-item-2). Do not relabel historical exports.
+The authorized local candidate application label is **`1.2.0`**, unpublished. The canonical first official release remains **`1.0.0`**. The current label is stored in `qt_app.APP_VERSION` and repeated independently in documentation, citation metadata and a regression assertion. Normal numeric components do not contain leading zeroes, in accordance with [Semantic Versioning 2.0.0, rule 2](https://semver.org/#spec-item-2). Do not relabel historical exports.
 
 `v1.0.0` is the preserved tag/display shorthand for the first release. Version labels alone do not create Git tags or publish releases. `CONFIG_SCHEMA_VERSION = 1` and `cff-version: 1.2.0` are different schema identifiers, not application releases. Dependency versions and recorded experiment environments are also separate.
 
@@ -70,7 +70,7 @@ resource policy alongside compatible reliability fixes. The title is
 configuration schema 1, provenance schema `pga.provenance/1.0`, declared
 dependencies and the default 1024 MiB cap remain unchanged.
 
-`CITATION.cff` identifies version 1.1.0 with DOI `10.5281/zenodo.24573039`
+The published 1.1.0 citation identifies DOI `10.5281/zenodo.24573039`
 and author-authorized date-released 2026-11-27. If the authorized date changes,
 realign the metadata before publishing. Historical 1.0.0 citations remain in
 README/ZENODO. Metadata maintenance does not authorize publication or any

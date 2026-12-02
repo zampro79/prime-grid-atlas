@@ -4,7 +4,7 @@
 
 The documentation is organized by status; historical v1.0.0 records and original Italian documents remain preserved.
 
-The published baseline and runtime label are `1.1.0`; planned `1.2.0` is not published. The first official release remains `1.0.0`. See [Known Issues](../KNOWN_ISSUES.md) and the [1.1.0 checklist](../RELEASE_CHECKLIST_v1.1.0.md).
+The published baseline is `1.1.0`; the local candidate runtime is `1.2.0`, unpublished. The first official release remains `1.0.0`. See [Known Issues](../KNOWN_ISSUES.md) and the [1.1.0 checklist](../RELEASE_CHECKLIST_v1.1.0.md).
 
 ## Scientific archive
 
@@ -50,3 +50,15 @@ English is the primary language of the current documentation. The original Itali
 [Palindromic modes](palindromic_modes.md) covers the candidate additions and
 qualified CPU/FFT environment. Earlier preparation records and Italian originals
 retain their historical status; the published baseline is 1.1.0.
+
+## Local 1.2.0 release preparation
+
+See [English release notes](../RELEASE_NOTES_v1.2.0.md),
+[note italiane](../RELEASE_NOTES_v1.2.0.it.md),
+[release gates](../RELEASE_CHECKLIST_v1.2.0.md),
+[distribution identity](../DISTRIBUTION_v1.2.0.md) and
+[complementary license scopes](../LICENSE_SCOPE_v1.2.0.md).
+ICR corpus runtime-1.1.0 statements identify the frozen documentary snapshot;
+the corpus remains byte-identical. Research III v1.0.0 is locally consolidated,
+unpublished, separate from the software ZIP, with exact computational reference
+CUDA-K e1d23572cacbb345db090a229246a22f4ed42615.

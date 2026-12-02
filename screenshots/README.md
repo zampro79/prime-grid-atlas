@@ -9,7 +9,8 @@ claimed. The GUI source SHA-256 is
 byte-identical to functional candidate
 `c755c1095862cd23bea850275ae78b435c0773b0`. That later checkpoint identifies
 equivalent source, not a contemporaneous capture commit. Capture time is not
-invented. Runtime/window title remains 1.1.0; 1.2.0 is not published.
+invented. The captured runtime/window title remains 1.1.0; the current local candidate
+reports 1.2.0, unpublished. No historical image or sidecar is relabelled.
 
 | File | Actual configuration and interpretation |
 |---|---|

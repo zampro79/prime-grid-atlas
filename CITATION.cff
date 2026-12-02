@@ -1,10 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this software in your work, please cite it using the metadata in this file."
+message: "If you use this software in your work, please cite it using the metadata in this file. Version 1.2.0 is an unpublished local candidate; no version DOI or publication date has been assigned."
 title: "Prime Grid Atlas"
 type: software
-version: "1.1.0"
-doi: "10.5281/zenodo.24573039"
-date-released: '2026-11-27'
+version: "1.2.0"
 authors:
   - family-names: "zampro79"
 repository-code: "https://github.com/zampro79/prime-grid-atlas"

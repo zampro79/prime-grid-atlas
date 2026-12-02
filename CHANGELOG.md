@@ -1,10 +1,11 @@
 # Changelog
 
-## 1.2.0 candidate — Unreleased, documentation preparation
+## 1.2.0 — Unreleased local candidate
 
-Planned MINOR release; no release date or DOI assigned. The functional candidate
-still reports application version 1.1.0. Publication and final version/metadata
-updates are reserved for a separately authorized release step.
+Author-authorized MINOR candidate; runtime 1.2.0. No release date or version DOI
+assigned. Local preparation does not authorize publication. Historical outputs
+retain their producer versions. STEP 14L-R aligns one export-version assertion
+by one byte, without changing test logic or computational behavior.
 
 ### Added
 
@@ -35,7 +36,8 @@ updates are reserved for a separately authorized release step.
   are not summed as unique checks; no universal GPU or thread-safety claim.
   Four legacy classifiers use GPU, nine remain CPU with eligible GPU metrics;
   PAL GPU unsupported, triangular CUDA DEFER. R08-08 HIGH/OPEN and general
-  memory-budget OPEN remain. Final Git consolidation is reserved for CUDA-K.
+  memory-budget OPEN remain. CUDA-K consolidated the frozen functional checkpoint
+  e1d23572cacbb345db090a229246a22f4ed42615; release consolidation requires separate authorization.
   See the [qualified environment, benchmark and limits](doc/software_manual.md#cuda-qualification-for-the-planned-120-candidate).
 
 ### Improvements and identified corrections
@@ -78,6 +80,14 @@ See the [candidate guide](doc/triangular_geometry.md) for full contracts, exampl
 and non-overlapping interpretation of validation campaigns, and
 [Known Issues](KNOWN_ISSUES.md) for precautions. No new Research III result or
 previous-repository integration is part of this candidate documentation.
+
+### Documentation and distribution
+
+- Preserve the 15 qualified Mathematical Foundations and Scientific Limitations
+  documents; they are not Research IV, peer review or certification of originality.
+- Prepare bilingual release notes, explicit licensing boundaries and reproducible
+  local source packaging; Research III v1.0.0 remains separate and unpublished.
+- Preserve namespace 1.0, metric contract 14GB-1 and historical release identities.
 
 ## v1.1.0 — Integrity, Reproducibility & Reliability Update
 

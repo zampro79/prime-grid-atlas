@@ -5,7 +5,7 @@ This describes the inspected implementation, not a proposed reorganization. Read
 ## Triangular functional candidate
 
 The pre-PAL functional checkpoint is `c755c1095862cd23bea850275ae78b435c0773b0`;
-application version remains 1.1.0 and publication is not authorized. The
+candidate application version is now 1.2.0; publication is not authorized. The
 [triangular guide](doc/triangular_geometry.md) is the consolidated specification
 for canonical widths/offsets/u2, compact mapping, fifteen predicates, approved
 metric denominators, capability limits and native bundle schemas. The existing
@@ -573,7 +573,7 @@ Do not overwrite curated `docs/scientific_audit/` merely to test the CLI. The do
 
 ### 1.1.0 release identity and limits
 
-The active runtime constant remains `qt_app.APP_VERSION`, now **1.1.0**; no new
+The active runtime constant remains `qt_app.APP_VERSION`, now **1.2.0** (unpublished candidate); no new
 version module or packaging system has been introduced. The release is in
 preparation. Its configuration schema is still 1, provenance schema is still
 `pga.provenance/1.0`, and default memory cap is still 1024 MiB.
