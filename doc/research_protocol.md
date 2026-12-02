@@ -263,6 +263,14 @@ The 30 rows therefore traverse a complete orbit of translations modulo 30.
 
 ---
 
+<!-- ICR09 DOCUMENTARY QUALIFICATION BEGIN -->
+
+> The original conjectures are preserved below. Consult the qualified status register for hypotheses, degenerate limits and the refuted raw axis-ratio statement. This does not revise frozen Research III v1.0.0.
+> Current qualification: the raw universal S13 inequality is refuted for M=210,start0 under its declared metric; the historical proposal below is not an active proved law. Other metrics and restrictions are not automatically refuted.
+> [Qualified status register / Registro qualificato](mathematical_foundations/CONJECTURE_STATUS_REGISTER.md) · [Conjecture crosswalk / Corrispondenza](mathematical_foundations/CONJECTURE_CROSSWALK.md).
+
+<!-- ICR09 DOCUMENTARY QUALIFICATION END -->
+
 ## 5. Conjecture A — Eight spectral families
 
 ### Qualitative statement

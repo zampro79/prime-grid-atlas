@@ -96,7 +96,7 @@ For compatible finite inputs, the ranges and fields are:
 
 Here N is the number of projected cells, d the number of accumulated layers and B the local-entropy bin count. Analytical views may use integer or scalar slices instead of hits, as described under Multilayer overlays; the global-hit bound does not apply to arbitrary scalar distributions. Detailed consumer-specific contracts are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-FFT uses a centered binary field for selection masks/overlays, FFT shift and squared magnitude, with DC explicitly zeroed. Scalar FFT views retain centered scalar values. Zero-power inputs produce zero metrics; metrics also return zero when either dimension is ≤1, even though the display can contain one-dimensional spectral power. Low-frequency radius depends on rectangular shape; tiny floating-point powers can affect spectral-entropy support. Display images show log1p(power), not the values used to compute ratios.
+FFT uses a centered binary field for selection masks/overlays, FFT shift and squared magnitude, with DC explicitly zeroed. Scalar FFT views retain centered scalar values. Zero-power inputs produce zero metrics; Nonconstant one-dimensional fields are evaluated; zero-power or invalid/incomplete inputs return zero metrics as an API convention, not a defined normalized mathematical spectrum. Low-frequency radius depends on rectangular shape; tiny floating-point powers can affect spectral-entropy support. Display images show log1p(power), not the values used to compute ratios.
 
 The configurable heuristic beauty score is
 
@@ -144,3 +144,7 @@ The pre-release implementation uses the fixed non-DC denominator `log2(W*H-1)` f
 The random baseline is unconditioned and resamples counts; the coprime mask is binary. Neither models all known arithmetic dependence. Finite depth and density saturation can hide differences. FFT boundary conventions, aspect ratio, quantization and heuristic coefficients affect results. Spherical views have no spherical-harmonic analysis. CPU/GPU numerical equivalence is not certified by this release audit.
 
 The specialized [30p draft](doc/research_protocol.md) includes future exact-permutation and prime-like nulls, spatial autocorrelations and inferential statistics. These are **proposed**, not implemented release features. Phase II implements independent research scripts, not application features; see [Research findings](RESEARCH_FINDINGS.md) and the [Phase II report](research_ii/PRIME_GRID_ATLAS_RESEARCH_II.md). Historical papers contain stronger empirical language and must be independently re-evaluated before citation as evidence.
+
+## Qualified mathematical foundations
+
+[Mathematical Foundations and Scientific Limitations](doc/mathematical_foundations/README.md) distinguishes classical results, conditional statements, degenerate limits and the refuted raw axis inequality S13. It also distinguishes the implemented uniform projected-occupancy baseline from ICR exact-count ensembles and the separately frozen Research III M4 model; the documentation does not redefine implemented metrics or authorize a new analysis.

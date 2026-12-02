@@ -26,6 +26,8 @@ The [implemented research framework](RESEARCH.md) defines fields, metrics and
 controls; [research findings](RESEARCH_FINDINGS.md) separate mathematical results
 from finite experimental observations.
 
+[Mathematical Foundations and Scientific Limitations](doc/mathematical_foundations/README.md): Classical mathematical foundations, scoped applications and scientific limitations; not Research IV.
+
 ## Screenshots and gallery
 
 These authentic desktop captures were generated from application source

@@ -12,6 +12,8 @@ This is a question, not an established result. The program computes prime masks 
 
 ## Reading route and evidence
 
+- [Mathematical foundations and scientific limitations](doc/mathematical_foundations/README.md): qualified classical results, negative results, conjecture statuses and source scope; not Research IV.
+
 - [AGENTS.md](AGENTS.md): operating rules, approval boundaries and impact checklist.
 - [ARCHITECTURE.md](ARCHITECTURE.md): actual data flow, module contracts, metric inputs, export dependencies and test routes.
 - [RESEARCH.md](RESEARCH.md): existing description of the implemented methodology.

@@ -81,3 +81,7 @@ is unchanged.
   maximum-selection and multiple-comparison bias?
 
 No new theorem about the distribution of primes is claimed.
+
+## Qualified foundations and limitations
+
+The [mathematical foundations corpus](doc/mathematical_foundations/README.md) gives scoped statements on saturation, exceptional cells, Fourier identities and null-model limitations. It preserves these historical Research II results and distinguishes them from the different finite conditional model and observations of separately consolidated, unpublished Research III v1.0.0.

@@ -266,6 +266,14 @@ Le 30 righe attraversano quindi un'orbita completa delle traslazioni modulo 30.
 
 ---
 
+<!-- ICR09 DOCUMENTARY QUALIFICATION BEGIN -->
+
+> Le congetture originarie sono preservate qui sotto. Consultare il registro qualificato per ipotesi, limiti degeneri e confutazione dell’enunciato grezzo sul rapporto assiale. Ciò non modifica Research III v1.0.0.
+> Qualificazione attuale: la disuguaglianza universale grezza S13 è confutata per M=210,start0 nella metrica dichiarata; la proposta storica qui sotto non è una legge attiva dimostrata. Altre metriche o restrizioni non sono automaticamente confutate.
+> [Qualified status register / Registro qualificato](mathematical_foundations/CONJECTURE_STATUS_REGISTER.md) · [Conjecture crosswalk / Corrispondenza](mathematical_foundations/CONJECTURE_CROSSWALK.md).
+
+<!-- ICR09 DOCUMENTARY QUALIFICATION END -->
+
 ## 5. Congettura A — Otto famiglie spettrali
 
 ### Enunciato qualitativo
