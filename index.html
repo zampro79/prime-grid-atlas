@@ -3,138 +3,193 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Official information page for Prime Grid Atlas version 1.1.0, an experimental mathematics desktop application.">
+  <meta name="description" content="Prime Grid Atlas 1.2.0: experimental mathematics on finite integer grids, with rectangular and triangular geometry, palindromic modes, reproducible examples and scientific limitations.">
   <meta name="author" content="zampro79">
   <meta name="citation_title" content="Prime Grid Atlas">
   <meta name="citation_author" content="zampro79">
-  <meta name="citation_publication_date" content="2026-11-27">
-  <meta name="citation_doi" content="10.5281/zenodo.24573039">
-  <title>Prime Grid Atlas — Version 1.1.0</title>
+  <meta name="citation_publication_date" content="2026-12-03">
+  <meta name="citation_doi" content="10.5281/zenodo.24764621">
+  <meta name="citation_software_version" content="1.2.0">
+  <title>Prime Grid Atlas — Version 1.2.0</title>
+  <link rel="canonical" href="https://zampro79.github.io/prime-grid-atlas/">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="page-width">
-      <p class="version-label">Official reference version: 1.1.0</p>
+      <p class="version-label">Official release 1.2.0 · 3 December 2026</p>
       <h1>Prime Grid Atlas</h1>
+      <p class="site-summary">A desktop environment for experimental mathematics on finite integer grids.</p>
+      <p class="author-line">Original author: <strong>zampro79</strong>. <a href="#page-contents">Contents</a></p>
     </div>
   </header>
-
-  <main id="main-content" class="page-width">
-    <nav aria-label="Page contents">
-      <h2>Contents</h2>
-      <ol>
-        <li><a href="#overview">Overview</a></li>
-        <li><a href="#mathematical-framework">Mathematical framework</a></li>
-        <li><a href="#software">Software and implementation</a></li>
-        <li><a href="#research">Research and validation</a></li>
-        <li><a href="#releases">Releases and archival records</a></li>
-        <li><a href="#documentation">Documentation and reproducibility</a></li>
-        <li><a href="#citation">Citation</a></li>
-        <li><a href="#license">License</a></li>
-      </ol>
-    </nav>
-
+  <main id="main-content" class="page-width" tabindex="-1">
     <section id="overview">
       <h2>Overview</h2>
-      <p>Prime Grid Atlas is a desktop laboratory for experimental number theory. It maps integers into finite grids, displays arithmetic subsets, and compares measured patterns with modular and randomized controls. It is intended for mathematical exploration: visual patterns, rankings, and heuristic scores are not proofs, discoveries, or automatic significance tests.</p>
-      <p>This page describes the official <strong>version 1.1.0</strong> release only. The reference source is commit <code>9faed4d303d799e8bd8e2fb4086306ae77e7f70a</code>.</p>
-      <figure>
-        <a class="figure-link" href="prime-occupancy-71x30x30.png" aria-label="Open the original Prime Grid Atlas capture at full resolution">
-          <img src="prime-occupancy-71x30x30.png" width="2474" height="1468" alt="Prime Grid Atlas interface configured for a Linear 71 by 30 by 30 prime grid, showing a 71 by 30 XY overlay with occupied cells in varying red intensities.">
-        </a>
-        <figcaption>
-          Prime-hit occupancy in the XY projection of a Linear 71 × 30 × 30 volume (Start = 1), accumulated across layers 0–29. Red cells contain at least one selected prime; intensity reflects accumulated hits. The recorded run contains 6,406 selected prime cells and 564 occupied projected cells among 2,130. Original unretouched v1.1.0 interface capture. <a href="https://github.com/zampro79/prime-grid-atlas/tree/v1.1.0/examples/release-1.1.0/01-prime-occupancy">Official source and reproducibility record</a>.
-        </figcaption>
-      </figure>
+      <p>Prime Grid Atlas arranges consecutive integers in finite grids, selects arithmetic populations and displays layers, projections and accumulated hits. It supports exploration with documented methods and reproducible examples. A visual pattern, heuristic score or baseline difference is not a proof, a discovery or an automatic significance test.</p>
+      <h3 id="official-release">Official release and DOI</h3>
+      <p><strong>Version 1.2.0 was published on <time datetime="2026-12-03">3 December 2026</time>.</strong><br>
+        <a href="https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.2.0">GitHub release</a> · <a href="https://doi.org/10.5281/zenodo.24764621">Version DOI: 10.5281/zenodo.24764621</a> · <a href="https://doi.org/10.5281/zenodo.24546972">Concept DOI: 10.5281/zenodo.24546972</a></p>
+      <p class="scope-note"><strong>Known limitations:</strong> R08-08 remains HIGH / OPEN and the general memory limitation remains OPEN. <a href="#known-limitations-heading">Read the validation scope and limitations</a>.</p>
+      <h3 id="prime-projection">71 × 30 × 30 — Accumulated prime projection</h3>
+      <figure id="figure-1">
+  <a class="figure-link" href="prime-occupancy-71x30x30.png" aria-label="Open the 71 by 30 by 30 prime projection at full resolution">
+    <img src="prime-occupancy-71x30x30.png" width="2474" height="1468" decoding="async" alt="PGA interface accumulating prime hits through all thirty layers of a 71 by 30 rectangular grid, with CPU and Linear placement selected.">
+  </a>
+  <figcaption><strong>Historical runtime 1.1.0, authentic desktop capture.</strong> Rectangular 71 × 30 × 30, Start = 1, Primes, CPU/Linear; XY accumulated through all 30 layers (0–29). Red intensity represents accumulated prime hits. The documented run has 6,406 selected prime cells and 564 occupied projected cells among 2,130. Source S: <code>eaf6c433722521c5f0dd6a6b07e112e643b5d05b</code>. This is not a capture of runtime 1.2.0 or an original 2025 image. <span class="figure-sources"><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/examples/release-1.1.0/01-prime-occupancy/README.md">Configuration and reproduction</a> · <a href="prime-occupancy-71x30x30.png">Full-size image</a></span></figcaption>
+</figure>
+      <p>Each integer keeps its numerical position, including numbers outside the selected population. Occupancy counts nonzero projected cells; hits count selected occurrences across layers. These quantities should not be confused.</p>
     </section>
-
-    <section id="mathematical-framework">
-      <h2>Mathematical framework</h2>
-      <p>For zero-based coordinates and positive dimensions <var>X</var>, <var>Y</var>, and <var>Z</var>, Linear placement assigns</p>
-      <p class="formula"><var>n</var>(<var>x</var>, <var>y</var>, <var>z</var>) = Start + <var>x</var> + <var>Xy</var> + <var>XYz</var>,</p>
-      <p>with arrays stored in <code>(Z, Y, X)</code> order. The XY, XZ, and YZ projections accumulate finite arithmetic progressions with steps <code>X*Y</code>, <code>X</code>, and <code>1</code>, respectively.</p>
-      <p>Along a progression with base <var>b</var> and step <var>M</var>, <span class="nowrap">gcd(<var>b</var> + <var>kM</var>, <var>M</var>) = gcd(<var>b</var>, <var>M</var>)</span>. Coprimality therefore represents modular admissibility, not primality; exceptional prime terms equal to a prime divisor of the step require separate treatment.</p>
-      <p>The implemented analysis includes occupancy and activation ratios, local and global entropy, entropy-edge density, and non-DC two-dimensional Fourier metrics. The application also provides a fixed-occupancy randomized control and a binary coprime control. Neither control is an automatic statistical significance test.</p>
+    <nav id="page-contents" aria-label="Page contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#overview">Overview and official release</a></li>
+        <li><a href="#prime-projection">71 × 30 × 30 projection</a></li>
+        <li><a href="#origins">Project origins and objectives</a></li>
+        <li><a href="#whats-new">What’s new in v1.2.0</a></li>
+        <li><a href="#visual-gallery">Visual gallery</a></li>
+        <li><a href="#software">Features and supported backends</a></li>
+        <li><a href="#mathematical-framework">Mathematical foundations</a></li>
+        <li><a href="#research">Research and validation</a></li>
+        <li><a href="#known-limitations-heading">Known limitations</a></li>
+        <li><a href="#documentation">Download and documentation</a></li>
+        <li><a href="#citation">Citation</a> and <a href="#license">licensing</a></li>
+      </ol>
+    </nav>
+    <section id="origins">
+      <h2>Project origins and objectives</h2>
+      <p>The idea for Prime Grid Atlas arose during a conversation at my local chess club on a Friday evening in October 2025.</p><p>A stack of vinyl tournament chessboards prompted a discussion about multiple levels and three-dimensional coordinates. This gave me the idea of arranging consecutive integers in successive grids and cumulatively projecting the occurrences of prime numbers along the Z-axis.</p><p>I am neither a mathematician nor a software developer. The project began with a simple curiosity about the patterns that might emerge from such a representation.</p><p>My first implementation was <strong>Celle Primi — livelli Z (V0.10)</strong>, a small Python/Tkinter application whose original source is preserved in this repository.</p><p>The project gradually evolved into an experimental mathematics environment. My objective is to explore arithmetic structures through numerical and spatial representations, using documented methods and reproducible experiments.</p>
+      <figure id="figure-2">
+  <a class="figure-link" href="assets/prototype-v010.png" aria-label="Open the original image: contemporary historical prototype">
+    <img src="assets/prototype-v010.png" width="2000" height="1074" loading="lazy" decoding="async" alt="Contemporary capture of the preserved Celle Primi V0.10 Italian interface and its cumulative overlay.">
+  </a>
+  <figcaption><strong>Celle Primi — livelli Z (V0.10).</strong> Contemporary capture of the preserved historical prototype, not an original 2025 screenshot. The 10 × 10 × 10 cumulative overlay has 42 occupied projected cells and 168 prime occurrences: these are different quantities. <span class="figure-sources"><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/history/celle_primi_v0.10/README.md">Source and capture provenance</a> · <a href="assets/prototype-v010.png">Full-size image</a></span></figcaption>
+</figure>
     </section>
-
+    <section id="whats-new">
+      <h2>What’s new in v1.2.0</h2>
+      <h3>Triangular geometry</h3>
+      <p>Triangular grids use a positive odd X, independent Y and Z, and a compact valid domain. CPU/Linear supports all fifteen arithmetic modes, XY layers, accumulated hits and frequencies, fixed logical-row XZ sections, supported metrics and dedicated export/configuration bundles. Padding is excluded from numerical mapping and scientific denominators.</p>
+      <figure id="figure-3">
+  <a class="figure-link" href="assets/triangular-development.png" aria-label="Open the original image: triangular development capture">
+    <img src="assets/triangular-development.png" width="1280" height="720" loading="lazy" decoding="async" alt="Triangular grid of the numbers 1 to 100, with 25 primes highlighted and grey padding outside the valid numerical domain.">
+  </a>
+  <figcaption><strong>Development capture, recorded runtime 1.1.0.</strong> Triangular 19 × 10 × 8, Start = 1, Primes, CPU/Linear, XY layer 0, accumulation off. The first layer has 100 valid cells and 25 primes; grey padding is outside the numerical domain. This genuine Qt offscreen image is not a capture of the published 1.2.0 runtime. The guide’s Z = 100 example is a different volume. <span class="figure-sources"><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/screenshots/README.md">Capture provenance</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/triangular_geometry.md">Triangular guide</a> · <a href="assets/triangular-development.png">Full-size image</a></span></figcaption>
+</figure>
+      <h3>Palindromic Numbers and Palindromic Primes</h3>
+      <p>Palindromic Numbers selects integers whose canonical base-10 digits read the same forwards and backwards. Palindromic Primes additionally requires primality. Both modes preserve numerical placement, require no additional parameter and are CPU-only.</p>
+      <figure id="figure-4">
+  <a class="figure-link" href="assets/palindromic-numbers-gui.png" aria-label="Open the original image: palindromic numbers">
+    <img src="assets/palindromic-numbers-gui.png" width="1500" height="900" loading="lazy" decoding="async" alt="PGA 1.2.0 with Palindromic Numbers selected and a rectangular CPU FFT power view displayed.">
+  </a>
+  <figcaption><strong>Authentic runtime 1.2.0, Qt offscreen capture before publication.</strong> Palindromic Numbers, Rectangular 19 × 10 × 3, Start = 1, CPU/Linear; XY depth 2, accumulation on, FFT view. Colours represent FFT power, <strong>not palindrome membership</strong>. The native Matplotlib export has a separate layout and manifest; that manifest does not describe the GUI screenshot bytes. <span class="figure-sources"><a href="https://github.com/zampro79/prime-grid-atlas/blob/e30942e28dba968a4c7e0a171ecfcb01aee382b8/examples/release-1.2.0/palindromic-fft/Palindromic_Numbers.png">Native FFT export</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/e30942e28dba968a4c7e0a171ecfcb01aee382b8/examples/release-1.2.0/palindromic-fft/Palindromic_Numbers.png.manifest.json">Unchanged native manifest</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/e30942e28dba968a4c7e0a171ecfcb01aee382b8/examples/release-1.2.0/palindromic-fft/README.md">Capture configuration</a> · <a href="assets/palindromic-numbers-gui.png">Full-size image</a></span></figcaption>
+</figure>
+      <figure id="figure-5">
+  <a class="figure-link" href="assets/palindromic-primes-gui.png" aria-label="Open the original image: palindromic primes">
+    <img src="assets/palindromic-primes-gui.png" width="1500" height="900" loading="lazy" decoding="async" alt="PGA 1.2.0 with Palindromic Primes selected in the same rectangular CPU FFT configuration.">
+  </a>
+  <figcaption><strong>Authentic runtime 1.2.0, Qt offscreen capture before publication.</strong> Palindromic Primes, Rectangular 19 × 10 × 3, Start = 1, CPU/Linear; XY depth 2, accumulation on, FFT view. Colours represent FFT power, <strong>not palindrome membership</strong>. The native Matplotlib export has a separate layout and manifest; that manifest does not describe the GUI screenshot bytes. <span class="figure-sources"><a href="https://github.com/zampro79/prime-grid-atlas/blob/e30942e28dba968a4c7e0a171ecfcb01aee382b8/examples/release-1.2.0/palindromic-fft/Palindromic_Primes.png">Native FFT export</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/e30942e28dba968a4c7e0a171ecfcb01aee382b8/examples/release-1.2.0/palindromic-fft/Palindromic_Primes.png.manifest.json">Unchanged native manifest</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/e30942e28dba968a4c7e0a171ecfcb01aee382b8/examples/release-1.2.0/palindromic-fft/README.md">Capture configuration</a> · <a href="assets/palindromic-primes-gui.png">Full-size image</a></span></figcaption>
+</figure>
+      <p>The <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/palindromic_modes.md#small-reproducible-comparison">small triangular comparison</a> uses 19 × 10 × 1, Start = 1: 100 valid cells, 25 primes, 18 palindromes and 5 palindromic primes. It is a different configuration from the rectangular FFT captures above.</p>
+    </section>
+    <section id="visual-gallery">
+      <h2>Visual gallery</h2>
+      <p>These additional examples retain their original identities and configurations. Open the full-size images for readable controls and tables. No image is presented as evidence of a new mathematical law.</p>
+      <h3>Spectral analysis</h3>
+      <figure id="figure-6">
+  <a class="figure-link" href="assets/fft-v110.png" aria-label="Open the original image: spectral analysis">
+    <img src="assets/fft-v110.png" width="2474" height="1468" loading="lazy" decoding="async" alt="Historical PGA 1.1.0 rectangular FFT view of mean-centred binary prime occupancy, with DC removed and log1p power.">
+  </a>
+  <figcaption><strong>Historical runtime 1.1.0, source S.</strong> Rectangular FFT view of mean-centred binary prime occupancy, with DC removed and log1p power. This application view is qualitative, not a normalized frequency-axis plot or a significance test. <span class="figure-sources"><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/examples/release-1.1.0/04-fft/README.md">FFT example and conventions</a> · <a href="assets/fft-v110.png">Full-size image</a></span></figcaption>
+</figure>
+      <h3>Three-dimensional visualization</h3>
+      <figure id="figure-7">
+  <a class="figure-link" href="assets/cartesian-3d-v110.png" aria-label="Open the original image: rectangular 3D">
+    <img src="assets/cartesian-3d-v110.png" width="2474" height="1468" loading="lazy" decoding="async" alt="Actual historical OpenGL view containing 6406 selected prime points in a rectangular Cartesian volume.">
+  </a>
+  <figcaption><strong>Historical runtime 1.1.0, authentic OpenGL capture.</strong> Rectangular 71 × 30 × 30, with 6,406 selected prime points and no subsampling. Perspective and occlusion affect the view; this is not triangular 3D. <span class="figure-sources"><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/examples/release-1.1.0/03-cartesian-3d/README.md">3D configuration and provenance</a> · <a href="assets/cartesian-3d-v110.png">Full-size image</a></span></figcaption>
+</figure>
+      <h3>Comparing placements</h3>
+      <figure id="figure-8">
+  <a class="figure-link" href="assets/placement-v110.png" aria-label="Open the original image: placement comparison">
+    <img src="assets/placement-v110.png" width="2474" height="1468" loading="lazy" decoding="async" alt="Historical application table comparing fourteen rectangular placements against a Linear reference.">
+  </a>
+  <figcaption><strong>Historical runtime 1.1.0.</strong> Fourteen rectangular placements compared with Linear, 30 × 30 × 2, Start = 1, CPU. The tabulated metrics are descriptive and do not establish statistical significance. <span class="figure-sources"><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/examples/release-1.1.0/05-placement-comparison/README.md">Placement comparison example</a> · <a href="assets/placement-v110.png">Full-size image</a></span></figcaption>
+</figure>
+      <p><a href="image-provenance.json">Image provenance and SHA-256</a> · <a href="PAGES_ASSETS_SHA256SUMS">Website asset checksums</a></p>
+    </section>
     <section id="software">
-      <h2>Software and implementation</h2>
-      <p>Version 1.1.0 is a Python desktop application with a PySide6 interface, NumPy CPU computation, optional CuPy/CUDA routing, PyQtGraph/OpenGL three-dimensional views, and Matplotlib scientific exports. Real CUDA execution was not validated for this release.</p>
-      <p>Official functions include:</p>
-      <ul>
-        <li>prime-family, coprime, arithmetic-control, residue, divisor-count, Möbius, and GCD fields;</li>
-        <li>XY, XZ, and YZ slices; cumulative hit maps; gradients; entropy; and two-dimensional FFT views;</li>
-        <li>fourteen integer placements, descriptive parameter scans, placement comparisons, and Cartesian or spherical three-dimensional rendering;</li>
-        <li>CSV, configuration, and PNG exports, with provenance sidecars on supported paths;</li>
-        <li>defensive cache copies and preventive, operation-local memory estimates.</li>
-      </ul>
-      <p>The default preventive cap is 1024 MiB of estimated additional memory per operation. It is not a reservation or a universal guarantee against allocation failure.</p>
+      <h2>Features and supported backends</h2>
+      <p>The application combines Python, PySide6, NumPy, optional CuPy/CUDA routing, PyQtGraph/OpenGL and Matplotlib exports. It offers fifteen arithmetic modes, selection fields and scalar arithmetic fields. Availability depends on geometry, population and operation.</p>
+      <table>
+        <caption>Supported scope in the published 1.2.0 release</caption>
+        <thead><tr><th scope="col">Geometry or population</th><th scope="col">Scope and restrictions</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Rectangular</th><td>XY/XZ/YZ layers and accumulated views; fourteen integer placements, supported analyses and Cartesian/spherical 3D. Individual operations retain their documented limits.</td></tr>
+          <tr><th scope="row">Triangular</th><td>CPU/Linear and the compact valid domain only. No YZ, CUDA, alternate placement, scan, FFT, random/spatial metrics or 3D.</td></tr>
+          <tr><th scope="row">Palindromic modes</th><td>CPU on Rectangular and Triangular, within each geometry’s capabilities. PAL GPU is unsupported; rectangular FFT does not imply triangular FFT.</td></tr>
+          <tr><th scope="row">Rectangular CUDA</th><td>Finite real-hardware qualification of the existing supported backend, including the local-entropy correction. Requested GPU is distinct from observed GPU execution; no silent fallback claim.</td></tr>
+          <tr><th scope="row">Exports and provenance</th><td>Configuration, CSV and image exports with supported provenance sidecars. Triangular namespace 1.0 is separate from application SemVer; native export and GUI-capture provenance remain distinct.</td></tr>
+        </tbody>
+      </table>
+      <p><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/software_manual.md">Software manual</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/triangular_geometry.md">Triangular contract</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/palindromic_modes.md">PAL contract</a></p>
     </section>
-
+    <section id="mathematical-framework">
+      <h2>Mathematical foundations and research</h2>
+      <p>For Rectangular/Linear zero-based coordinates, the integer mapping is</p>
+      <p class="formula"><var>n</var>(<var>x</var>, <var>y</var>, <var>z</var>) = Start + <var>x</var> + <var>Xy</var> + <var>XYz</var>.</p>
+      <p>Arrays use <code>(Z, Y, X)</code> order. Rectangular XY, XZ and YZ projections accumulate progressions with steps <code>X*Y</code>, <code>X</code> and <code>1</code>. The identity <code>gcd(b + kM, M) = gcd(b, M)</code> explains modular admissibility, not primality; prime divisors of the step require separate treatment.</p>
+      <p>Triangular Linear mapping instead enumerates valid cells using row offsets and the valid layer size. The rectangular formula and all rectangular controls must not be transferred automatically to that domain or to palindromic populations.</p>
+      <p><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/mathematical_foundations/README.md">Mathematical Foundations and Scientific Limitations</a> separates mathematical results, experimental observations, conditional and negative results, and open conjectures. Its main application has Rectangular/Linear/Primes scope, with statement-specific assumptions. It is not Research IV, peer review or a claim of theoretical originality.</p>
+    </section>
     <section id="research">
       <h2>Research and validation</h2>
-      <h3>Proven and analytical results</h3>
-      <p>The documented mathematical results include the embedding and progression identities above, the Ramanujan-sum Fourier transform of the coprime indicator, and Chinese-remainder factorization of periodic coprime pair counts. Research II proves the exact mean, coefficient variance, and expected spectral power for a fixed-size uniform sample of coprime residues, together with a forced Fourier-peak criterion under character-coset support.</p>
-      <h3>Computational verification</h3>
-      <p>The candidate distribution was validated in two Linux CPU environments. In each environment, 168 of 169 automated tests passed and one real-CUDA test was skipped. Fresh runs matched 11 of 11 Research I fixed non-DC CSV files and 4 of 4 Research II CSV files byte for byte. The Research II theorem verifier passed in both environments, and the seven examples underwent 5,953 numerical comparisons against the versioned application source.</p>
-      <h3>Empirical observations and limits</h3>
-      <p>The release records finite experimental observations, including sensitivity to modular support, dimensions, depth, Start, aspect ratio, and field selection. Across the limited Research II hierarchy, no convincing prime-specific residual remained after the documented modular controls. This is an empirical result within the tested scope, not a general theorem.</p>
+      <h3>Research I</h3>
+      <p><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/SCIENTIFIC_AUDIT.md">Research I audit</a> and <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/docs/reproducibility/research_i/README.md">historical reproduction evidence</a> document finite experiments and controls. Current fixed non-DC reruns are distinct from exact historical reproduction; complete original source provenance remains unresolved.</p>
+      <h3>Research II</h3>
+      <p>The <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/research_ii/PRIME_GRID_ATLAS_RESEARCH_II.md">Research II report</a> distinguishes analytical theory from finite experiments. Results include Ramanujan-sum/CRT identities, exact mean, coefficient variance and expected spectral power for a fixed-size uniform sample of coprime residues, and a forced Fourier-peak criterion under stated support assumptions. The limited hierarchy’s lack of a convincing prime-specific residual is an empirical observation within that scope, not a general theorem.</p>
+      <h3>Research III status</h3>
+      <p>Research III v1.0.0 is consolidated locally; publication pending. It is separate from the software ZIP. Its exact computational reference remains CUDA-K <code>e1d23572cacbb345db090a229246a22f4ed42615</code>, not a later documentary commit. No scientific DOI or new research publication is implied here.</p>
+      <h3>Qualified release results</h3>
+      <p>The recorded final suites each contain <strong>283 cases</strong>: <strong>CPU 279 PASS / 4 SKIP / 0 FAIL</strong>; <strong>CUDA 282 PASS / 1 SKIP / 0 FAIL</strong>. The three original hardware tests are included in the CUDA suite, not three additional cases. These are historical qualification results, not new executions performed for this webpage.</p>
+      <p>Technical qualification concerns finite configurations and environments; it is not universal platform certification or academic peer review. Numerical agreement and descriptive scores are not automatically statistical significance. <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/RELEASE_NOTES_v1.2.0.md">Release scope and validation</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/RESEARCH_FINDINGS.md">Findings and scientific limits</a></p>
       <aside aria-labelledby="known-limitations-heading">
         <h3 id="known-limitations-heading">Known limitations</h3>
-        <p><strong>R08-08 — intermittent native crash:</strong> HIGH / OPEN / NOT REPRODUCED / ROOT CAUSE UNKNOWN. A native crash may cause loss of unsaved work or interrupt exports; no verified workaround is available. Non-Linux platforms, real CUDA hardware, and general thread safety remain unvalidated. The results apply to the tested configurations and environments and do not constitute general platform certification.</p>
+        <ul>
+          <li><strong>R08-08 HIGH / OPEN:</strong> intermittent native crash, not reproduced; root cause unknown. Unsaved results or interrupted exports may be lost; no verified workaround.</li>
+          <li><strong>General memory budget OPEN:</strong> the default cap is 1024 MiB of estimated additional memory per operation, not a reservation or universal RSS/OOM-free guarantee.</li>
+          <li><strong>Triangular CUDA DEFER; PAL GPU unsupported.</strong> The geometry/backend restrictions above remain in force.</li>
+          <li>MainWindow Start is limited to <strong>999,999</strong>. Shared runtime state, export atomicity, general thread safety and incomplete historical Research I provenance retain their documented limitations.</li>
+          <li>No new Windows/macOS or interactive OpenGL qualification is claimed. J-UI-001 remains nonblocking with the documented effective-control guidance.</li>
+        </ul>
+        <p>Scoped closures of the eager-tooltip defect, CUDA-ERRSTATE and PAL03-D01/D02 do not close the general risks. Feature freeze remains in force. <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/KNOWN_ISSUES.md">Known issues</a> · <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/ARCHITECTURE.md#preventive-memory-policy">Memory policy</a></p>
       </aside>
     </section>
-
-    <section id="releases">
-      <h2>Releases and archival records</h2>
-      <dl>
-        <dt>Reference release</dt>
-        <dd><a href="https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.1.0">Prime Grid Atlas v1.1.0 on GitHub</a></dd>
-        <dt>Version archive</dt>
-        <dd><a href="https://zenodo.org/records/24573039">Zenodo record 24573039</a> — <a href="https://doi.org/10.5281/zenodo.24573039">DOI 10.5281/zenodo.24573039</a></dd>
-        <dt>Version family</dt>
-        <dd><a href="https://doi.org/10.5281/zenodo.24546972">Concept DOI 10.5281/zenodo.24546972</a></dd>
-        <dt>Original release</dt>
-        <dd><a href="https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.0.0">Prime Grid Atlas v1.0.0</a> — <a href="https://doi.org/10.5281/zenodo.24546973">DOI 10.5281/zenodo.24546973</a></dd>
-      </dl>
-    </section>
-
     <section id="documentation">
-      <h2>Documentation and reproducibility</h2>
+      <h2>Download, documentation and citation</h2>
+      <p><a href="https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.2.0">Download the official 1.2.0 release</a> · <a href="https://doi.org/10.5281/zenodo.24764621">Official Zenodo version</a> · <a href="https://github.com/zampro79/prime-grid-atlas">Repository and current README</a></p>
+      <p>The qualified ZIP contains <strong>255 files, 3,384,076 bytes</strong>. Its SHA-256 is:</p>
+      <p class="checksum"><code>146f4f60dc45fa76f7fa8d522dbb0cd52faa1a533bc2f1e37f31759c32e8b858</code></p>
+      <p>Immutable release commit: <code>84ddba25084b130ddfc9206d19c994316aa1c08a</code>; tree: <code>726d1b43bf6914f93927fe8bd4c3547aada25c01</code>. The later README/documentation commit <code>e30942e28dba968a4c7e0a171ecfcb01aee382b8</code> restores the visual presentation without changing the release or its archives.</p>
       <ul>
-        <li><a href="https://github.com/zampro79/prime-grid-atlas/tree/v1.1.0">Version 1.1.0 source and documentation</a></li>
-        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.1.0/RESEARCH.md">Implemented research framework</a></li>
-        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.1.0/RESEARCH_FINDINGS.md">Research findings</a></li>
-        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.1.0/SCIENTIFIC_AUDIT.md">Scientific audit</a></li>
-        <li><a href="https://github.com/zampro79/prime-grid-atlas/tree/v1.1.0/examples/release-1.1.0">Seven reproducible examples and validation records</a></li>
-        <li><a href="https://github.com/zampro79/prime-grid-atlas/tree/v1.1.0/docs/reproducibility/research_i">Research I reproducibility package</a></li>
-        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.1.0/research_ii/PRIME_GRID_ATLAS_RESEARCH_II.md">Research II report</a></li>
-        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.1.0/KNOWN_ISSUES.md">Known issues</a></li>
+        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/software_manual.md">Software manual</a> and <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/requirements.txt">Python requirements</a>.</li>
+        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/triangular_geometry.md">Triangular mapping, metrics and export contracts</a> and <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/palindromic_modes.md">Palindromic modes and small examples</a>.</li>
+        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/examples/release-1.1.0/README.md">Historical reproducible examples</a> and <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/RESEARCH.md">Implemented research framework</a>.</li>
+        <li><a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/mathematical_foundations/README.md">Mathematical foundations, assumptions and limitations</a>.</li>
       </ul>
-      <p>Reproduction commands, environment records, manifests, checksums, and source-provenance qualifications are provided in the linked versioned documents. Checksums establish byte integrity, not scientific completeness.</p>
+      <h3 id="releases">Releases and archival records</h3>
+      <p>The official software family uses concept DOI <a href="https://doi.org/10.5281/zenodo.24546972">10.5281/zenodo.24546972</a>. Historical versions remain distinct: <a href="https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.1.0">v1.1.0</a> (27 November 2026; <a href="https://doi.org/10.5281/zenodo.24573039">DOI 24573039</a>) and <a href="https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.0.0">v1.0.0</a> (<a href="https://doi.org/10.5281/zenodo.24546973">DOI 24546973</a>). The separate historical automated GitHub archive is not the reference distribution for this release.</p>
+      <h3 id="citation">Citation</h3>
+      <blockquote><p>zampro79. (2026). <cite>Prime Grid Atlas</cite> (Version 1.2.0) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24764621">https://doi.org/10.5281/zenodo.24764621</a></p></blockquote>
+      <p>Cite the version actually used. Some frozen preparation documents, including <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/CITATION.cff">CITATION.cff</a>, retain historical wording; the current public identity is stated above without rewriting those snapshots.</p>
     </section>
-
-    <section id="citation">
-      <h2>Citation</h2>
-      <p>Official version metadata:</p>
-      <blockquote>
-        <p>zampro79. (2026). <cite>Prime Grid Atlas</cite> (Version 1.1.0) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24573039">https://doi.org/10.5281/zenodo.24573039</a></p>
-      </blockquote>
-      <p>The repository includes the machine-readable <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.1.0/CITATION.cff">CITATION.cff</a>. Cite the specific version used.</p>
-    </section>
-
     <section id="license">
-      <h2>License</h2>
-      <p>Prime Grid Atlas version 1.1.0 is distributed under the <a href="LICENSE.txt">MIT License</a>, Copyright (c) 2026 zampro79. Dependencies retain their own licenses.</p>
+      <h2>Licensing and authorship</h2>
+      <p>Original author: <strong>zampro79</strong>. The software and relevant pre-existing PGA materials retain the <a href="LICENSE.txt">MIT License</a>, Copyright (c) 2026 zampro79. Dependencies retain their own licences.</p>
+      <p>New original ICR exposition under <code>doc/mathematical_foundations/</code> is <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; quoted pre-existing PGA material retains MIT, and third-party material retains its own rights. Preserve the <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/mathematical_foundations/ATTRIBUTION_MATRIX.md">attribution matrix</a> and <a href="https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/LICENSE_SCOPE_v1.2.0.md">documented licence scope</a>. This complementary scope does not relicense Research I/II or third-party publications.</p>
     </section>
   </main>
-
-  <footer>
-    <div class="page-width">
-      <p>Prime Grid Atlas — official reference version 1.1.0. This static page contains no analytics, cookies, scripts, or third-party resources.</p>
-    </div>
-  </footer>
+  <footer><div class="page-width"><p>Prime Grid Atlas — official release 1.2.0. Static information page with no analytics, cookies, executable scripts or automatic third-party resources.</p></div></footer>
 </body>
 </html>
