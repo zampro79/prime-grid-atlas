@@ -1,0 +1,101 @@
+{
+  "schema": "pga.editorial-capture-description/1.0",
+  "not_a_native_loadable_configuration": true,
+  "observations_only_no_new_computation": true,
+  "cases": {
+    "Palindromic Numbers": {
+      "actual_runtime": "1.2.0",
+      "source_configuration_as_recorded": {
+        "grid": {
+          "geometry": "Rectangular",
+          "mode": "Palindromic Numbers",
+          "mode_parameter": 2,
+          "placement": "Linear",
+          "placement_parameter": 7,
+          "start": 1,
+          "x": 19,
+          "y": 10,
+          "z": 3
+        },
+        "metrics": {
+          "baseline_seed": -1,
+          "baseline_trials": 12,
+          "beauty_density_decay": 18.0,
+          "beauty_edge_weight": 0.65,
+          "beauty_entropy_weight": 0.35,
+          "beauty_target_density": 0.27,
+          "edge_threshold": 0.72,
+          "entropy_bins": 8,
+          "export_max_side": 1400,
+          "fft_low_radius": 0.18,
+          "gpu_auto_min_elements": 65536,
+          "max_3d_points": 2000000,
+          "max_text_cells": 12000,
+          "max_volume": 25000000,
+          "memory_available_fraction": 0.5,
+          "memory_budget_mb": 1024,
+          "point_size_3d": 5.0,
+          "redraw_delay_ms": 60,
+          "schema_version": 1
+        },
+        "projection": {
+          "depth": 2,
+          "overlay": true,
+          "plane": "XY"
+        },
+        "view": "FFT 2D"
+      },
+      "effective_backend": "CPU",
+      "captured_at_UTC": "2026-12-02T21:51:31Z",
+      "native_export_SHA256": "fa01df1ad3c5558e319b18815b38ae0ccff3883aca3cce31828be34b3d1f1070",
+      "GUI_SHA256": "c556ef63feaaf006de4359b2f2b88c460cc59ffbe3606d8a52024cf45db527aa"
+    },
+    "Palindromic Primes": {
+      "actual_runtime": "1.2.0",
+      "source_configuration_as_recorded": {
+        "grid": {
+          "geometry": "Rectangular",
+          "mode": "Palindromic Primes",
+          "mode_parameter": 2,
+          "placement": "Linear",
+          "placement_parameter": 7,
+          "start": 1,
+          "x": 19,
+          "y": 10,
+          "z": 3
+        },
+        "metrics": {
+          "baseline_seed": -1,
+          "baseline_trials": 12,
+          "beauty_density_decay": 18.0,
+          "beauty_edge_weight": 0.65,
+          "beauty_entropy_weight": 0.35,
+          "beauty_target_density": 0.27,
+          "edge_threshold": 0.72,
+          "entropy_bins": 8,
+          "export_max_side": 1400,
+          "fft_low_radius": 0.18,
+          "gpu_auto_min_elements": 65536,
+          "max_3d_points": 2000000,
+          "max_text_cells": 12000,
+          "max_volume": 25000000,
+          "memory_available_fraction": 0.5,
+          "memory_budget_mb": 1024,
+          "point_size_3d": 5.0,
+          "redraw_delay_ms": 60,
+          "schema_version": 1
+        },
+        "projection": {
+          "depth": 2,
+          "overlay": true,
+          "plane": "XY"
+        },
+        "view": "FFT 2D"
+      },
+      "effective_backend": "CPU",
+      "captured_at_UTC": "2026-12-02T21:51:32Z",
+      "native_export_SHA256": "9936bab1d0a1f277f275a461f0917cefe7932dd4c57fe980bcc827eae09c4b4d",
+      "GUI_SHA256": "cfdcd0c32e1bf386e9e3896cf7b8ed66a3ad31a62b68dc0b9b1733760f37fbd4"
+    }
+  }
+}

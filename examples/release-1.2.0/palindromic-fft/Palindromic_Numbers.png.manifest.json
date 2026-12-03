@@ -1,0 +1,332 @@
+{
+  "application": {
+    "name": "Prime Grid Atlas",
+    "version": "1.2.0"
+  },
+  "compute": {
+    "backend_evidence": "forced_cpu_configuration",
+    "effective_backend": "CPU",
+    "fallback_events": [],
+    "producer_backend": "CPU",
+    "requested_backend": "CPU",
+    "result_origin": "computed"
+  },
+  "configuration": {
+    "effective": {
+      "current_data_source": {
+        "grid": {
+          "geometry": "Rectangular",
+          "mode": "Palindromic Numbers",
+          "mode_parameter": 2,
+          "placement": "Linear",
+          "placement_parameter": 7,
+          "start": 1,
+          "x": 19,
+          "y": 10,
+          "z": 3
+        },
+        "metrics": {
+          "baseline_seed": -1,
+          "baseline_trials": 12,
+          "beauty_density_decay": 18.0,
+          "beauty_edge_weight": 0.65,
+          "beauty_entropy_weight": 0.35,
+          "beauty_target_density": 0.27,
+          "edge_threshold": 0.72,
+          "entropy_bins": 8,
+          "export_max_side": 1400,
+          "fft_low_radius": 0.18,
+          "gpu_auto_min_elements": 65536,
+          "max_3d_points": 2000000,
+          "max_text_cells": 12000,
+          "max_volume": 25000000,
+          "memory_available_fraction": 0.5,
+          "memory_budget_mb": 1024,
+          "point_size_3d": 5.0,
+          "redraw_delay_ms": 60,
+          "schema_version": 1
+        },
+        "projection": {
+          "depth": 2,
+          "overlay": true,
+          "plane": "XY"
+        },
+        "view": "FFT 2D"
+      },
+      "fft_export_options": {
+        "dpi": 180,
+        "overlay": true
+      },
+      "fft_metrics": {
+        "fft_axis_ratio": 0.07662981319100269,
+        "fft_lowfreq_ratio": 0.016271241610896787,
+        "fft_peak_ratio": 0.10688182458143577,
+        "fft_spectral_entropy": 0.7873096205847182
+      }
+    },
+    "requested": {
+      "current_widgets_at_export": {
+        "grid": {
+          "geometry": "Rectangular",
+          "mode": "Palindromic Numbers",
+          "mode_parameter": 2,
+          "placement": "Linear",
+          "placement_parameter": 7,
+          "start": 1,
+          "x": 19,
+          "y": 10,
+          "z": 3
+        },
+        "metrics": {
+          "baseline_seed": -1,
+          "baseline_trials": 12,
+          "beauty_density_decay": 18.0,
+          "beauty_edge_weight": 0.65,
+          "beauty_entropy_weight": 0.35,
+          "beauty_target_density": 0.27,
+          "edge_threshold": 0.72,
+          "entropy_bins": 8,
+          "export_max_side": 1400,
+          "fft_low_radius": 0.18,
+          "gpu_auto_min_elements": 65536,
+          "max_3d_points": 2000000,
+          "max_text_cells": 12000,
+          "max_volume": 25000000,
+          "memory_available_fraction": 0.5,
+          "memory_budget_mb": 1024,
+          "point_size_3d": 5.0,
+          "redraw_delay_ms": 60,
+          "schema_version": 1
+        },
+        "projection": {
+          "depth": 2,
+          "overlay": true,
+          "plane": "XY"
+        },
+        "view": "FFT 2D"
+      },
+      "fft_export_options": {
+        "dpi": 180,
+        "overlay": true
+      }
+    }
+  },
+  "environment": {
+    "cuda_availability_status": "not_verified",
+    "cuda_available": null,
+    "observed_at": "2026-12-02T21:51:31Z",
+    "packages": {
+      "cupy": null,
+      "cupy_status": "not_applicable",
+      "numpy": "1.26.2"
+    },
+    "platform": {
+      "machine": "x86_64",
+      "system": "Linux"
+    },
+    "python": "3.10.13"
+  },
+  "experiment": {
+    "command": null,
+    "command_status": "not_recorded_for_privacy",
+    "experiment_completed_at": "2026-12-02T21:51:31Z",
+    "experiment_started_at": "2026-12-02T21:51:31Z",
+    "exported_at": "2026-12-02T21:51:31Z",
+    "kind": "fft_screenshot",
+    "status": "completed"
+  },
+  "experiment_id": "d1b23d35-6916-458a-89fb-38075dcaa9c7",
+  "limitations": [
+    "The FFT export sidecar is created only after an export destination is selected."
+  ],
+  "outputs": [
+    {
+      "binary_integrity": "verified_sha256",
+      "path": "Palindromic_Numbers.png",
+      "required": true,
+      "scientific_completeness": "complete",
+      "sha256": "fa01df1ad3c5558e319b18815b38ae0ccff3883aca3cce31828be34b3d1f1070",
+      "size": 34643,
+      "status": "complete"
+    }
+  ],
+  "randomness": {
+    "algorithm": null,
+    "seed": null,
+    "status": "not_applicable"
+  },
+  "schema": "pga.provenance/1.0",
+  "schema_version": "1.0",
+  "source": {
+    "changed_since_initial_observation": false,
+    "files": [
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "provenance.py",
+        "sha256": "2c8d970babd7ba7d8ec3f4c8dcbed88cad03494e95d562afd0a9c6cd6b8ea233",
+        "size": 17288
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "qt_app.py",
+        "sha256": "24967970cd9037fa99c874cee0818da4fdca71a725ee2f0ec5e2ff76a2b18b16",
+        "size": 138537
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "atlas_engine.py",
+        "sha256": "ae0dfc8db59dc287aa72e978b42ca93df8923c01c843dda5f0d3040dae7dcf4c",
+        "size": 40880
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "app_config.py",
+        "sha256": "40792692ac58ba5439dd9745559af1dc7b447dec1ad80421512b1935d5d6c86d",
+        "size": 3953
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "compute_backend.py",
+        "sha256": "d11a1ba7a70b9029ad787c9121423951dfa9f405d3e10ef48c15c6f5b014cc60",
+        "size": 8003
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "grid_model.py",
+        "sha256": "3ae0a8db6fe5bad40437205acdab64c0ee1d80f8efd8aa9a3ddafc5cdac1668d",
+        "size": 2720
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "metrics.py",
+        "sha256": "5c6f775c5790814b6dc9268acfcc918accaeaad00708887bb8133246a3bd6c01",
+        "size": 14684
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "number_theory.py",
+        "sha256": "6967cf5235839dc7e40b36884456d47862484a211c2ef0edb690537227ca7542",
+        "size": 10264
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "mode_catalog.py",
+        "sha256": "5bf9c418c53bd360980309853a9382549329230dbcf06c19c42c44455880710c",
+        "size": 670
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "memory_policy.py",
+        "sha256": "34490b11185992f2eaf3241aef65e2734a54c98bf6657b185e41dac5fa447cfd",
+        "size": 19074
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "compact_metrics.py",
+        "sha256": "4f92901e7456aa4f3e8ceb449e27a63d1b524d4c5657b832eb68932f38da499c",
+        "size": 3451
+      },
+      {
+        "observed_at": "2026-12-02T21:51:31Z",
+        "path": "triangular_metrics.py",
+        "sha256": "b6f38a6dc93dee20b87bcd4d82a3174ec37ae4fc52aa89098882866b134f6fdf",
+        "size": 4010
+      }
+    ],
+    "git": {
+      "available": false,
+      "commit": null,
+      "dirty": null
+    },
+    "identity_status": "file_hashes_only",
+    "initial_observation": {
+      "files": [
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "provenance.py",
+          "sha256": "2c8d970babd7ba7d8ec3f4c8dcbed88cad03494e95d562afd0a9c6cd6b8ea233",
+          "size": 17288
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "qt_app.py",
+          "sha256": "24967970cd9037fa99c874cee0818da4fdca71a725ee2f0ec5e2ff76a2b18b16",
+          "size": 138537
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "atlas_engine.py",
+          "sha256": "ae0dfc8db59dc287aa72e978b42ca93df8923c01c843dda5f0d3040dae7dcf4c",
+          "size": 40880
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "app_config.py",
+          "sha256": "40792692ac58ba5439dd9745559af1dc7b447dec1ad80421512b1935d5d6c86d",
+          "size": 3953
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "compute_backend.py",
+          "sha256": "d11a1ba7a70b9029ad787c9121423951dfa9f405d3e10ef48c15c6f5b014cc60",
+          "size": 8003
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "grid_model.py",
+          "sha256": "3ae0a8db6fe5bad40437205acdab64c0ee1d80f8efd8aa9a3ddafc5cdac1668d",
+          "size": 2720
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "metrics.py",
+          "sha256": "5c6f775c5790814b6dc9268acfcc918accaeaad00708887bb8133246a3bd6c01",
+          "size": 14684
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "number_theory.py",
+          "sha256": "6967cf5235839dc7e40b36884456d47862484a211c2ef0edb690537227ca7542",
+          "size": 10264
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "mode_catalog.py",
+          "sha256": "5bf9c418c53bd360980309853a9382549329230dbcf06c19c42c44455880710c",
+          "size": 670
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "memory_policy.py",
+          "sha256": "34490b11185992f2eaf3241aef65e2734a54c98bf6657b185e41dac5fa447cfd",
+          "size": 19074
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "compact_metrics.py",
+          "sha256": "4f92901e7456aa4f3e8ceb449e27a63d1b524d4c5657b832eb68932f38da499c",
+          "size": 3451
+        },
+        {
+          "observed_at": "2026-12-02T21:51:31Z",
+          "path": "triangular_metrics.py",
+          "sha256": "b6f38a6dc93dee20b87bcd4d82a3174ec37ae4fc52aa89098882866b134f6fdf",
+          "size": 4010
+        }
+      ],
+      "git": {
+        "available": false,
+        "commit": null,
+        "dirty": null
+      },
+      "identity_status": "file_hashes_only",
+      "loaded_code_identity": "not_verified",
+      "missing_files": [],
+      "observed_at": "2026-12-02T21:51:31Z"
+    },
+    "loaded_code_identity": "not_verified",
+    "missing_files": [],
+    "observed_at": "2026-12-02T21:51:31Z"
+  },
+  "warnings": []
+}
