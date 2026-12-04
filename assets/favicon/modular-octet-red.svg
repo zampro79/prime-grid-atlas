@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Prime Grid Atlas — eight-square modular motif (red)</title>
+  <desc id="desc">Eight unit squares extracted graphically from the existing 71 by 30 by 30 prime projection, columns13–17 and rows2–6 zero-based. Original orientation and proportions preserved; no mathematical theorem implied.</desc>
+  <g fill="#D9363E">
+    <rect x="12" y="20" width="8" height="8"/>
+    <rect x="20" y="12" width="8" height="8"/>
+    <rect x="20" y="28" width="8" height="8"/>
+    <rect x="28" y="20" width="8" height="8"/>
+    <rect x="28" y="36" width="8" height="8"/>
+    <rect x="36" y="28" width="8" height="8"/>
+    <rect x="36" y="44" width="8" height="8"/>
+    <rect x="44" y="36" width="8" height="8"/>
+  </g>
+</svg>
