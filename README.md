@@ -1,6 +1,6 @@
 # Prime Grid Atlas
 
-**Unpublished 1.2.1 candidate:** this isolated documentation integration builds on qualified checkpoint `4a989113ff256a71256f00a2d700c80867a831b8`. The local executable reports **1.2.1** after the authorized mechanical runtime update; targeted validation and distribution qualification are distinct from the original checkpoint qualification. The published baseline is 1.2.0, not this candidate. See the [Scientific Companion](doc/scientific_companion/SCIENTIFIC_COMPANION.en.md), [Italian index](doc/scientific_companion/SCIENTIFIC_COMPANION.it.md), [modular octets](doc/scientific_companion/modular_octets/MODULAR_OCTETS.en.md), [scientific results](doc/scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [conjectures](doc/scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [negative results](doc/scientific_companion/NEGATIVE_RESULTS_INDEX.md) and [licence scope](LICENSE_SCOPE_v1.2.1.md). Research III remains a separate unpublished scientific candidate; no external peer review or new universal prime law is claimed.
+**Prime Grid Atlas 1.2.1 — Maintenance & Scientific Documentation Release** is an unpublished candidate. The runtime reports 1.2.1; the version DOI [10.5281/zenodo.24875413](https://doi.org/10.5281/zenodo.24875413) has been reserved by the author and is **pending publication**. Published 1.2.0 remains the current official release. See the [release notes](RELEASE_NOTES_v1.2.1.md) and [licence scope](LICENSE_SCOPE_v1.2.1.md).
 
 Included reading routes: [Research I](docs/reproducibility/research_i/README.md), [Research II](research_ii/PRIME_GRID_ATLAS_RESEARCH_II.md), [Research III cards](doc/scientific_companion/research_iii/RESEARCH_III.en.md) and [ICR mathematical foundations](doc/mathematical_foundations/README.md). The Research III full package and PDFs are not included.
 
@@ -14,13 +14,14 @@ Original author: **zampro79**.
 
 ## Official release and DOI
 
-**Version 1.2.0 — published 3 December 2026.**
+**Version 1.2.0 — published 3 December 2026.** The 1.2.1 DOI is reserved, not yet published or necessarily resolvable.
 
 [Official GitHub release](https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.2.0) ·
 [Version DOI](https://doi.org/10.5281/zenodo.24764621) ·
 [Concept DOI](https://doi.org/10.5281/zenodo.24546972) ·
 [MIT software licence](LICENSE) · [Python requirements](requirements.txt)
 
+[Project website](https://zampro79.github.io/prime-grid-atlas/) ·
 [Software manual](doc/software_manual.md) ·
 [Reproducible examples](examples/release-1.1.0/README.md) ·
 [Known issues](KNOWN_ISSUES.md)
@@ -67,6 +68,16 @@ screenshot. The illustrated 10 × 10 × 10 overlay has 42 occupied projected
 cells and 168 cumulative prime occurrences: these counts are different quantities.*
 [Project origins](history/README.md) ·
 [Original source, configuration and capture provenance](history/celle_primi_v0.10/README.md)
+
+## What's new in v1.2.1
+
+The maintenance candidate addresses the experimentally identified scan lifecycle defect: LIF-01 is **CLOSED — FIX VERIFIED ON QUALIFIED CHECKPOINT**, with the accepted limits in [Known Issues](KNOWN_ISSUES.md). The historical R08-08 crash remains **HIGH / OPEN**, with its root cause not established; no causal equivalence or universal crash-free behaviour is claimed.
+
+The scientific documentation now includes the [Scientific Companion EN](doc/scientific_companion/SCIENTIFIC_COMPANION.en.md) and [IT](doc/scientific_companion/SCIENTIFIC_COMPANION.it.md), [modular octets EN](doc/scientific_companion/modular_octets/MODULAR_OCTETS.en.md) and [IT](doc/scientific_companion/modular_octets/MODULAR_OCTETS.it.md), and their [English PDF](doc/scientific_companion/modular_octets/MODULAR_OCTETS.en.pdf) and [Italian PDF](doc/scientific_companion/modular_octets/MODULAR_OCTETS.it.pdf). The octets describe a **known structure with a distinct representation**; theoretical originality or mathematical priority is not claimed.
+
+The [C01–C07 conjecture register](doc/scientific_companion/CONJECTURE_UPDATE_REGISTER.md) retains the historical statements and authorized derived formulations; the [S01–S13 results register](doc/scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md) distinguishes proved, conditional, open and refuted claims, and the [negative results index](doc/scientific_companion/NEGATIVE_RESULTS_INDEX.md) records counterexamples. Selected numerical evidence and verifiers accompany the notes. Research III is represented only by descriptive [EN](doc/scientific_companion/research_iii/RESEARCH_III.en.md) and [IT](doc/scientific_companion/research_iii/RESEARCH_III.it.md) cards; its full package and PDFs remain excluded.
+
+The documented test inventory grew from 283 to 305 methods. The following features were introduced in the published 1.2.0 release and remain available:
 
 ## What's new in v1.2.0
 
@@ -315,7 +326,9 @@ Choose different directory names if those already exist.
 
 ## Validation and reproducibility
 
-Final qualified release-preparation suites comprise **283 cases each**:
+On the 1.2.1 qualified checkpoint, G07E was accepted **PASS WITH GAPS**: CPU **301 PASS / 4 SKIP** and CUDA **304 PASS / 1 SKIP**, including three real CUDA hardware tests. The intermediate 1.2.1 archive separately achieved CPU **301 PASS / 4 SKIP**; CUDA and desktop qualification of the final archive remain pending. The accepted observation and residual risk limits are recorded in [Known Issues](KNOWN_ISSUES.md).
+
+The earlier 1.2.0 release-preparation suites comprised **283 cases each**:
 **CPU 279 PASS / 4 SKIP / 0 FAIL**, **CUDA 282 PASS / 1 SKIP / 0 FAIL**.
 The three hardware tests are included, not additional unique tests.
 Release qualification preserved 256 CPU and 257 CUDA-environment deterministic
@@ -432,10 +445,10 @@ The ZIP has 3,384,076 bytes and 255 files, SHA-256:
 ```
 
 Post-release editorial changes on main must not be mistaken for changes to that
-tag, its qualified ZIP or the scientific computation checkpoint. Frozen
-[CITATION.cff](CITATION.cff), [release-preparation documents](DISTRIBUTION_v1.2.0.md)
-and some manuals retain their historical preparation wording; the actual public
-citation and release identity are stated here without rewriting those files.
+tag, its qualified ZIP or the scientific computation checkpoint. The current
+[CITATION.cff](CITATION.cff) describes the unpublished 1.2.1 candidate;
+[1.2.0 release-preparation documents](DISTRIBUTION_v1.2.0.md) and some manuals
+retain their historical context.
 
 The [historical editorial checksum index](EDITORIAL_SHA256SUMS) describes the
 preserved 1.1.0 integration snapshot, not current main or the complete 1.2.0
@@ -448,7 +461,8 @@ Copyright (c) 2026 **zampro79**, original author of Prime Grid Atlas.
 
 - [MIT](LICENSE): software and relevant preexisting documentation, examples,
   research and historical materials under their approved existing terms.
-- [CC BY 4.0 scope](LICENSE_SCOPE_v1.2.0.md): new original exposition in
+- [1.2.1 per-file licence scope](LICENSE_SCOPE_v1.2.1.md): authorized original scientific exposition and figures use CC BY 4.0, while software and eligible tools use MIT; third-party terms remain applicable.
+- [Historical 1.2.0 CC BY 4.0 scope](LICENSE_SCOPE_v1.2.0.md): new original exposition in
   `doc/mathematical_foundations/`. Existing quoted PGA material retains MIT;
   third-party rights and attribution remain intact. These are complementary
   scopes, not alternative licences for the whole archive.

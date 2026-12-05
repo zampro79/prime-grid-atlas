@@ -1,6 +1,6 @@
 # Documentation index — published baseline and local 1.2.1 candidate
 
-**Unpublished local 1.2.1 candidate:** runtime now 1.2.1 after authorized mechanical alignment; distribution qualification remains pending. Included indexes: [Companion EN](scientific_companion/SCIENTIFIC_COMPANION.en.md), [Companion IT](scientific_companion/SCIENTIFIC_COMPANION.it.md), [octets](scientific_companion/modular_octets/MODULAR_OCTETS.en.md), [results](scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [conjectures](scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [negative results](scientific_companion/NEGATIVE_RESULTS_INDEX.md) and [limitations](scientific_companion/LIMITATIONS.md). Historical sections below retain their original context.
+**Unpublished local 1.2.1 candidate:** runtime 1.2.1; version DOI 10.5281/zenodo.24875413 is reserved pending publication and distribution qualification remains pending. Included indexes: [Companion EN](scientific_companion/SCIENTIFIC_COMPANION.en.md), [Companion IT](scientific_companion/SCIENTIFIC_COMPANION.it.md), [octets](scientific_companion/modular_octets/MODULAR_OCTETS.en.md), [results](scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [conjectures](scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [negative results](scientific_companion/NEGATIVE_RESULTS_INDEX.md) and [limitations](scientific_companion/LIMITATIONS.md). Historical sections below retain their original context.
 
 [Italian original](README.it.md)
 

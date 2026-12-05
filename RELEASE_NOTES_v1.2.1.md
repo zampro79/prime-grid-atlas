@@ -1,6 +1,6 @@
 # Prime Grid Atlas 1.2.1 — Maintenance & Scientific Documentation Release
 
-**Unpublished local candidate.** No release date or version DOI is assigned. Runtime in this local copy reports 1.2.1 after authorized mechanical alignment; distributive qualification remains pending. The published 1.2.0 baseline retains DOI 10.5281/zenodo.24764621.
+**Unpublished local candidate.** Version DOI 10.5281/zenodo.24875413 is reserved and pending publication; no release date is assigned. Runtime in this local copy reports 1.2.1 after authorized mechanical alignment; distributive qualification remains pending. The published 1.2.0 baseline retains DOI 10.5281/zenodo.24764621.
 
 ## Software correction and qualification
 

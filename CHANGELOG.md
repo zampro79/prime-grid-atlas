@@ -2,7 +2,7 @@
 
 ## 1.2.1 — Maintenance & Scientific Documentation Release (local candidate)
 
-Not published; release date and version DOI are unassigned. The local runtime reports 1.2.1 after the authorized mechanical update; distributive qualification remains pending.
+Not published; version DOI 10.5281/zenodo.24875413 is reserved and pending publication; release date is unassigned. The local runtime reports 1.2.1 after the authorized mechanical update; distributive qualification remains pending.
 
 ### Fixed
 

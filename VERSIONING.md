@@ -1,6 +1,6 @@
 # Versioning policy
 
-**Current release decision:** published software baseline 1.2.0 (DOI 10.5281/zenodo.24764621); target is the unpublished **1.2.1 — Maintenance & Scientific Documentation Release**. This integrated local copy reports runtime `1.2.1` after the authorized mechanical runtime alignment. The pre-existing test assertion remains unchanged and its update requires a separate decision; distributive qualification remains pending. The historical policy and decisions below do not assign a 1.2.1 publication date or DOI.
+**Current release decision:** published software baseline 1.2.0 (DOI 10.5281/zenodo.24764621); target is the unpublished **1.2.1 — Maintenance & Scientific Documentation Release**. This integrated local copy reports runtime `1.2.1` after the authorized mechanical runtime alignment. The test assertion was aligned under REL-121-01.1; distributive qualification remains pending. Version DOI 10.5281/zenodo.24875413 is reserved pending publication; no release date is assigned.
 
 ## Policy and current state
 
