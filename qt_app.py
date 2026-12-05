@@ -1,4 +1,4 @@
-"""PySide6 user interface for Prime Grid Atlas v1.2.0."""
+"""PySide6 user interface for Prime Grid Atlas v1.2.1."""
 
 from number_theory import PALINDROMIC_MODES
 
@@ -108,7 +108,7 @@ from provenance import (
 )
 
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 PROJECT_ROOT = Path(__file__).resolve().parent
 PROVENANCE_SOURCE_FILES = (
     "provenance.py",

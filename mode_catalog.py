@@ -1,4 +1,4 @@
-"""Focused mode catalog for the Prime Grid Atlas v1.2.0 interface."""
+"""Focused mode catalog for the Prime Grid Atlas v1.2.1 interface."""
 
 PRIME_MODES = (
     "Primes",
