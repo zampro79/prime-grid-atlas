@@ -1,8 +1,12 @@
 # Prime Grid Atlas — project context
 
+## Current decision — local 1.2.1 candidate
+
+G07E PASS WITH GAPS was accepted on checkpoint `4a989113ff256a71256f00a2d700c80867a831b8`. LIF-01 is CLOSED only for that qualified correction, with accepted limitations; R08-08 remains HIGH / OPEN, ROOT CAUSE NOT ESTABLISHED. The published software baseline is 1.2.0 (DOI 10.5281/zenodo.24764621); this 1.2.1 integration is local and unpublished, and runtime reports 1.2.1 after authorized mechanical alignment. SCI-DOC-05 selected 59 files; SCI-DOC-06 integrates them locally and its READY WITH LIMITATIONS result was accepted. SCI-DOC-01, SCI-DOC-02 and SCI-DOC-03 were PASS WITH LIMITATIONS; OCTET-04R and OCTET-04E were PASS WITH LIMITATIONS; SCI-DOC-04 prepared a candidate and SCI-DOC-05 is READY WITH LIMITATIONS. SCI-DOC-06 is an accepted local integration, not distribution qualification or publication. Research III remains suspended and independently unpublished; the full package and PDFs remain excluded. Feature freeze remains. The historical sections below retain their original decision context and are not current publication status.
+
 ## Purpose and scope
 
-Prime Grid Atlas is a desktop environment for experimental mathematics: it places consecutive integers in finite volumes, selects arithmetic subsets, visualizes slices and accumulated occupancy, and compares descriptive metrics against explicit controls. The local candidate application version is `1.2.0` (unpublished); the first official release remains `1.0.0`. See [VERSIONING.md](VERSIONING.md) for the project's version convention.
+Prime Grid Atlas is a desktop environment for experimental mathematics: it places consecutive integers in finite volumes, selects arithmetic subsets, visualizes slices and accumulated occupancy, and compares descriptive metrics against explicit controls. The current local runtime is `1.2.1`; this candidate is not yet published. The first official release was `1.0.0` and `1.2.0` is published. See [VERSIONING.md](VERSIONING.md) for the project's version convention.
 
 The central research question is:
 
@@ -32,7 +36,7 @@ The [manual](doc/software_manual.md) describes interaction but has known qualifi
 
 The functional candidate `c755c1095862cd23bea850275ae78b435c0773b0` adds the
 [compact triangular domain](doc/triangular_geometry.md) without changing the
-published 1.1.0 baseline. STEP 14L authorizes candidate runtime 1.2.0 MINOR, unpublished. Its odd-X,
+published 1.1.0 baseline. STEP 14L authorized the then-unpublished 1.2.0 MINOR candidate, subsequently published. Its odd-X,
 independent Y/Z, CPU/Linear scope has separate metrics/export contracts and no
 triangular random/spatial/FFT/3D/scan features. The table and rectangular formulas
 below describe the established rectangular path; do not apply `XYZ`, `XY` steps

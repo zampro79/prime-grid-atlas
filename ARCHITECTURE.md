@@ -1,11 +1,17 @@
 # Architecture and change-impact map
 
+## Qualified 1.2.1 candidate scan lifecycle
+
+On checkpoint `4a989113ff256a71256f00a2d700c80867a831b8`, `ModuleScanTab` holds an explicit `_ScanGeneration` binding worker and QThread. A GUI-affine `_ScanRelay` associates queued progress, backend, result, failure and thread-finished callbacks with that generation. The application guard rejects starts until terminal delivery and thread cleanup complete. Cleanup waits on the matching thread, requests `deleteLater()`, releases references and enables Run; the observed request is not proof of completed C++ destruction. Explicit or geometry-triggered cancellation sets the current generation's cooperative request; partial rows retain `cancelled` status. Cancellation can wait for the current numerical step. Late requests before delivery retain historical request-based semantics.
+
+CPU/CUDA suites and selected real Qt lifecycles passed on the qualified checkpoint; GPU cancellation was not separately exercised in the controlled GPU session, and programmatic geometry-change reachability is not a claim about a normally disabled GUI control. R08-08 remains HIGH / OPEN with unknown root cause; this scoped fix does not establish universal thread safety. The 1.2.1 candidate is unpublished and reports runtime 1.2.1 after authorized mechanical alignment. Historical sections below describe their original snapshots.
+
 This describes the inspected implementation, not a proposed reorganization. Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [RESEARCH.md](RESEARCH.md) and the discrepancy register in [BOOTSTRAP_REPORT.md](BOOTSTRAP_REPORT.md). Scientific findings and exact-case evidence remain in [SCIENTIFIC_AUDIT.md](SCIENTIFIC_AUDIT.md).
 
 ## Triangular functional candidate
 
 The pre-PAL functional checkpoint is `c755c1095862cd23bea850275ae78b435c0773b0`;
-candidate application version is now 1.2.0; publication is not authorized. The
+the then-candidate application version was 1.2.0, now published; the current local integration targets 1.2.1 without altering runtime yet. The
 [triangular guide](doc/triangular_geometry.md) is the consolidated specification
 for canonical widths/offsets/u2, compact mapping, fifteen predicates, approved
 metric denominators, capability limits and native bundle schemas. The existing
@@ -571,7 +577,9 @@ python tools/scientific_audit_experiments.py --output /tmp/prime-atlas-smoke --t
 
 Do not overwrite curated `docs/scientific_audit/` merely to test the CLI. The documented historical test totals are snapshots, not a substitute for running the current suite. `test_known_scientific_issues.py` intentionally tracks unresolved expectations; unexpected success needs investigation rather than automatic removal of the decorator.
 
-### 1.1.0 release identity and limits
+### Historical 1.1.0 release identity and limits
+
+The following paragraph records the then-current 1.2.0 preparation; the local candidate runtime is now 1.2.1.
 
 The active runtime constant remains `qt_app.APP_VERSION`, now **1.2.0** (unpublished candidate); no new
 version module or packaging system has been introduced. The release is in

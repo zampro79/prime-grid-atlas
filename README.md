@@ -1,5 +1,11 @@
 # Prime Grid Atlas
 
+**Unpublished 1.2.1 candidate:** this isolated documentation integration builds on qualified checkpoint `4a989113ff256a71256f00a2d700c80867a831b8`. The local executable reports **1.2.1** after the authorized mechanical runtime update; targeted validation and distribution qualification are distinct from the original checkpoint qualification. The published baseline is 1.2.0, not this candidate. See the [Scientific Companion](doc/scientific_companion/SCIENTIFIC_COMPANION.en.md), [Italian index](doc/scientific_companion/SCIENTIFIC_COMPANION.it.md), [modular octets](doc/scientific_companion/modular_octets/MODULAR_OCTETS.en.md), [scientific results](doc/scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [conjectures](doc/scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [negative results](doc/scientific_companion/NEGATIVE_RESULTS_INDEX.md) and [licence scope](LICENSE_SCOPE_v1.2.1.md). Research III remains a separate unpublished scientific candidate; no external peer review or new universal prime law is claimed.
+
+Included reading routes: [Research I](docs/reproducibility/research_i/README.md), [Research II](research_ii/PRIME_GRID_ATLAS_RESEARCH_II.md), [Research III cards](doc/scientific_companion/research_iii/RESEARCH_III.en.md) and [ICR mathematical foundations](doc/mathematical_foundations/README.md). The Research III full package and PDFs are not included.
+
+LIF-01 is **CLOSED — FIX VERIFIED ON QUALIFIED CHECKPOINT**, with accepted scoped limitations. R08-08 remains **HIGH / OPEN**, ROOT CAUSE NOT ESTABLISHED; no causal equivalence to the historical crash is established.
+
 Prime Grid Atlas is a desktop environment for experimental mathematics. It
 arranges consecutive integers in finite grids and provides arithmetic subsets,
 layer projections, accumulated hits and analytical views.

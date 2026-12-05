@@ -1,5 +1,9 @@
 # Zenodo archive and versioning
 
+## Current published baseline and local candidate
+
+Software 1.2.0 is published as DOI [10.5281/zenodo.24764621](https://doi.org/10.5281/zenodo.24764621). The concept DOI is [10.5281/zenodo.24546972](https://doi.org/10.5281/zenodo.24546972); historical software 1.0.0 and 1.1.0 retain 10.5281/zenodo.24546973 and 10.5281/zenodo.24573039. The local 1.2.1 candidate has no assigned version DOI or release date; local runtime now reports 1.2.1 after authorized mechanical alignment. Research III has no independently assigned scientific DOI and its separate deposit remains suspended. Historical preparation sections below are preserved in their original context.
+
 ## Verified v1.0.0 record
 
 - Public record: <https://zenodo.org/records/24546973>
@@ -94,7 +98,7 @@ keeping the issue open. That acceptance does not authorize publication. See [Kno
 
 Local metadata maintenance does not itself authorize GitHub or Zenodo operations.
 
-## Unpublished 1.2.0 local candidate
+## Historical preparation of the then-unpublished 1.2.0 candidate
 
 Runtime/candidate CFF version 1.2.0, no assigned version DOI or date. The historical
 1.1 preparation sequence above is not authorization for a new draft now. Future

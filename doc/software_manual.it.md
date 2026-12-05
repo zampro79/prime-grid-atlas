@@ -1,8 +1,10 @@
-# Prime Grid Atlas v1.0.0 — Manuale software
+# Prime Grid Atlas — Manuale software e contesto storico
+
+**Stato:** candidato documentale locale 1.2.1 non pubblicato; il checkpoint qualificato riporta 1.2.0; il runtime locale allineato meccanicamente riporta 1.2.1. Il testo storico 1.0.0 seguente è conservato come origine; per le capacità successive vedere il [manuale inglese](software_manual.md) e la [geometria triangolare](triangular_geometry.md). LIF-01 è chiuso nel solo checkpoint qualificato, mentre R08-08 rimane HIGH / OPEN con causa sconosciuta.
 
 ## 1. Scopo
 
-Prime Grid Atlas è un ambiente interattivo per esplorare embedding modulari, maschere di primalità e strutture coprime. La build `1.0.0`, prima versione ufficiale, usa:
+Prime Grid Atlas è un ambiente interattivo per esplorare embedding modulari, maschere di primalità e strutture coprime. La build storica `1.0.0`, prima versione ufficiale, usava:
 
 - PySide6 per l'interfaccia a tab;
 - NumPy come backend numerico obbligatorio;
@@ -313,6 +315,8 @@ Per sicurezza la visualizzazione viene campionata al valore `Maximum 3D points` 
 
 ## 10. Module scan
 
+**Lifecycle qualificato:** ogni scan associa worker, QThread e callback a una generazione. Run resta disabilitato fino al cleanup pertinente; Cancel è cooperativo e può attendere il passo numerico corrente. Risultati parziali sono conservati con stato `cancelled`; una richiesta tardiva prima della consegna mantiene la semantica storica basata sulla richiesta. La chiusura può essere differita fino al cleanup. I controlli 07D includono Qt reale CPU e lifecycle CUDA su RTX 5060 Laptop; non garantiscono stabilità universale. Il cambio geometria durante uno scan è stato verificato programmaticamente, non come gesto GUI normalmente disponibile.
+
 La tab Module scan esplora intervalli di X e Y a Z fissato. Lo scan avviene in un worker separato dalla GUI.
 Gli aggiornamenti di avanzamento sono consegnati tramite slot Qt accodati nel
 thread principale; la griglia viene temporaneamente congelata per impedire
@@ -348,8 +352,7 @@ esplorazione; 10–20 a un confronto preliminare; valori superiori vanno usati s
 un insieme ristretto di candidati. Il tempo cresce approssimativamente in modo
 lineare con Trials.
 
-Il numero di combinazioni non ha un limite applicativo: tutti gli intervalli
-X/Y richiesti vengono accettati. Scansioni molto estese possono richiedere tempi
+Gli intervalli X/Y sono soggetti alla verifica preventiva della memoria configurata e disponibile; richieste grandi possono essere rifiutate prima dell’avvio. Scansioni molto estese possono richiedere tempi
 e memoria considerevoli; `Cancel` resta sempre disponibile tra un passo
 numerico e il successivo.
 

@@ -1,9 +1,11 @@
-# Indice della documentazione — v1.0.0
+# Indice della documentazione — candidato locale 1.2.1
+
+**Candidato locale 1.2.1, non pubblicato:** runtime ora 1.2.1 dopo l'allineamento meccanico autorizzato; qualificazione distributiva pendente. Indici inclusi: [Companion IT](scientific_companion/SCIENTIFIC_COMPANION.it.md), [Companion EN](scientific_companion/SCIENTIFIC_COMPANION.en.md), [ottetti](scientific_companion/modular_octets/MODULAR_OCTETS.it.md), [risultati](scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [congetture](scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [risultati negativi](scientific_companion/NEGATIVE_RESULTS_INDEX.md) e [limitazioni](scientific_companion/LIMITATIONS.md). Le sezioni storiche sotto conservano la loro epoca.
 
 La documentazione della v1.0.0 è organizzata per stato, non eliminata durante la
 bonifica del codice.
 
-La build software corrente è `1.0.0`, la prima versione ufficiale.
+La prima versione ufficiale era `1.0.0`; la baseline pubblicata attuale è `1.2.0`. La copia locale riporta runtime `1.2.1` ed è un candidato non pubblicato.
 
 ## Archivio scientifico
 
@@ -20,7 +22,7 @@ e tredici placement geometrici esplorativi.
 
 ## Documenti correnti
 
-- [Manuale software](software_manual.md): installazione, interfaccia, modalità,
+- [Manuale software italiano](software_manual.it.md) e [manuale inglese aggiornato](software_manual.md): installazione, interfaccia, modalità,
   GPU, FFT, 3D, Module scan e configurazione.
 - [Protocollo di ricerca](research_protocol.md): ipotesi, definizioni,
   baseline, criteri di falsificazione e piano sperimentale.

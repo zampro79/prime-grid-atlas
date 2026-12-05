@@ -1,5 +1,7 @@
 # Reproducible visual demonstrations
 
+**Historical context:** the 1.2.0 candidate statements below refer to preparation before its publication. The current local 1.2.1 candidate reports runtime 1.2.1; the examples and their recorded provenance remain unchanged.
+
 For the planned 1.2.0 candidate, the
 [triangular guide](../doc/triangular_geometry.md#small-reproducible-examples)
 contains small verified CPU/Linear examples, configuration roundtrip and native

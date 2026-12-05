@@ -1,6 +1,21 @@
 # Known Issues — 1.1.0 baseline and planned 1.2.0 candidate
 
-The local candidate reports 1.2.0; published baseline 1.1.0 remains intact. For that
+This document is the author-approved risk reference for the local 1.2.1 release candidate; historical sections retain their original scope.
+
+## Candidate risk register — SCI-DOC-06
+
+| ID | Status and scope | Evidence / remaining limitation |
+|---|---|---|
+| LIF-01 | **CLOSED — FIX VERIFIED ON QUALIFIED CHECKPOINT**, not retroactively on published 1.2.0 | Generation-bound cleanup and cancellation qualified on `4a989113ff256a71256f00a2d700c80867a831b8`. Accepted limits include unobserved controlled CUDA cancellation, programmatic geometry reachability, partial-metadata export not specifically exercised, inferred wait return, incomplete C++ destruction observation, sampled monitoring and natural late callbacks not exhaustive. |
+| R08-08 | **HIGH / OPEN — ROOT CAUSE NOT ESTABLISHED** | No causal link to LIF-01 has been established; no universal crash-freedom claim or certified workaround. |
+| General memory budget | **OPEN** | Estimates and monitoring do not provide a universal process or GPU memory bound. |
+| Triangular CUDA / PAL GPU | **DEFERRED / UNSUPPORTED** | No support inferred from rectangular GPU qualification. |
+
+Accepted residual risks include CUDA cooperative cancellation not separately exercised in controlled D-04, close inside the active cleanup callback not isolated, and naturally late callbacks not exhaustive. Accepted observation limits include the programmatic geometry change, partial-metadata export not specifically exercised, inferred `wait()` return, incomplete C++ destruction observation, author-confirmed aggregate desktop checklist, sampled monitoring and host safeguards not equivalent to confinement. These are not claims of complete verification.
+
+G07E PASS WITH GAPS: CPU 301 PASS / 4 SKIP; CUDA 304 PASS / 1 SKIP, three hardware tests PASS. CPU skips were three unavailable GPU tests and one Matplotlib-absent case; CUDA skipped only the Matplotlib-absent case because Matplotlib was installed. Scope: the qualified checkpoint, Linux, and the tested RTX 5060 Laptop GPU. The prior 1.2.0 historical sections below retain their original preparation context.
+
+The following historical preparation text refers to the then-local 1.2.0 candidate, subsequently published. For that
 candidate the author conditionally accepted R08-08 **HIGH/OPEN**, accepted the
 general memory-budget risk as an **OPEN documented limitation**, and approved
 documentary handling of J-UI-001. Acceptance does not close or downgrade risks,

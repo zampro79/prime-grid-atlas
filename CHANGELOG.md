@@ -1,9 +1,24 @@
 # Changelog
 
-## 1.2.0 — Unreleased local candidate
+## 1.2.1 — Maintenance & Scientific Documentation Release (local candidate)
 
-Author-authorized MINOR candidate; runtime 1.2.0. No release date or version DOI
-assigned. Local preparation does not authorize publication. Historical outputs
+Not published; release date and version DOI are unassigned. The local runtime reports 1.2.1 after the authorized mechanical update; distributive qualification remains pending.
+
+### Fixed
+
+- Bind scan worker/thread callbacks and cleanup to an explicit generation, guard restarts, and keep cooperative cancellation metadata consistent; LIF-01 closed only on the qualified checkpoint. R08-08 remains HIGH/OPEN with unknown cause.
+
+### Validation and limitations
+
+- G07E PASS WITH GAPS on `4a989113ff256a71256f00a2d700c80867a831b8`: CPU 301 PASS/4 SKIP, CUDA 304 PASS/1 SKIP, three real hardware tests PASS; real Qt lifecycle and author desktop checklist. Finite, scoped results do not prove universal stability.
+
+### Documentation
+
+- Include the authorized Scientific Companion, modular-octet notes and figures, scientific registers, selected evidence and independent verifiers, and Research III descriptive cards. Per-file licensing, historical provenance, conditional results and exclusions remain explicit; Research III is not independently published. See [licence scope](LICENSE_SCOPE_v1.2.1.md).
+
+## 1.2.0 — Published release (historical preparation record)
+
+Published software 1.2.0 is identified by DOI 10.5281/zenodo.24764621. The following text preserves the historical preparation scope; its earlier candidate status did not itself authorize publication. Historical outputs
 retain their producer versions. STEP 14L-R aligns one export-version assertion
 by one byte, without changing test logic or computational behavior.
 

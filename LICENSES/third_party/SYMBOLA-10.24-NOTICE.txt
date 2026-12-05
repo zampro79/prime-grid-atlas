@@ -1,0 +1,4 @@
+Symbola version 10.24, January 2018, George Douros, Unicode Fonts for Ancient Scripts.
+The installed version's font metadata states: "Fonts in this site are free for any use."
+The installed accompanying Symbola.pdf states: "symbola is free for any use".
+These statements concern the 10.24 font subset embedded in the distributed PDFs. They do not assert identical terms for other versions. No standalone font is included.

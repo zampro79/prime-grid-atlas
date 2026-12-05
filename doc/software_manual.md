@@ -1,6 +1,8 @@
 # Prime Grid Atlas — Software manual
 
-Published baseline: **1.1.0**. Authorized local candidate runtime: **1.2.0 MINOR**,
+**Status:** unpublished local 1.2.1 documentation candidate; the qualified checkpoint reports 1.2.0; this mechanically aligned local runtime reports 1.2.1. LIF-01 is closed only for the qualified checkpoint; R08-08 remains HIGH / OPEN with unknown cause. Historical sections retain their original evidence context.
+
+Published baseline: **1.2.0**. Authorized local candidate runtime: **1.2.1 PATCH**,
 not a published release. This manual documents the qualified functional scope. Read the [triangular guide](triangular_geometry.md) for its complete
 mathematics, fifteen modes, compact metrics, GUI procedure, bundle formats,
 examples and capability matrix. The historical Italian original remains unchanged.
@@ -11,7 +13,7 @@ This English translation includes owner-approved clarifications following the sc
 
 ## 1. Purpose
 
-Prime Grid Atlas is an interactive environment for exploring modular embeddings, primality masks and coprime structures. Published `1.1.0` remains the baseline; the local candidate reports `1.2.0`. `1.0.0` remains the first official release. It uses:
+Prime Grid Atlas is an interactive environment for exploring modular embeddings, primality masks and coprime structures. Published `1.2.0` remains the baseline; the local candidate reports `1.2.1`. `1.0.0` remains the first official release. It uses:
 
 - PySide6 for the tabbed interface;
 - NumPy as the required numerical backend;
@@ -410,7 +412,7 @@ is guaranteed. These finite checks do not resolve R08-08 **HIGH/OPEN**.
 Separately, the author declared CUDA-V **8/8 PASS on a real display**, approving
 the CUDA backend and local-entropy correction with no observations. This is
 reported author acceptance, not extra automated tests or invented manual logs.
-The release-preparation candidate reports 1.2.0, unpublished. The preceding
+At the time of this historical validation, the release-preparation candidate reported 1.2.0, unpublished. The preceding
 validation records retain their original runtime labels and CUDA-K identity.
 
 ## 8. FFT
@@ -467,6 +469,8 @@ For safety, visualization is subsampled to `Maximum 3D points` (two million by d
 
 ## 10. Module scan
 
+**Qualified lifecycle:** each scan binds worker, QThread and callbacks to a generation. Run stays disabled until matching cleanup; Cancel is cooperative and can wait for the current numerical step. Partial rows retain `cancelled` status; a late request before delivery preserves historical request-based semantics. Close can be deferred until cleanup. 07D covers real Qt CPU and CUDA lifecycle on RTX 5060 Laptop, not universal stability. Geometry change during scan was exercised programmatically, not established as a normally available GUI action.
+
 Rectangular only. Triangular parameter scans and random-baseline/spatial score
 pipelines are not implemented or implied by the triangle's compact metrics.
 
@@ -490,7 +494,7 @@ X/Y combinations × (Trials + 2)
 
 The two additional passes are the observed grid and the coprime mask. The GUI shows this cost before starting. Values of 1–2 trials suit initial exploration; 10–20 suit a preliminary comparison; larger values should be used on a restricted candidate set. Execution time grows approximately linearly with Trials.
 
-The application imposes no limit on the number of combinations: all requested X/Y ranges are accepted. Very large scans may require substantial time and memory; `Cancel` remains available between successive numerical steps.
+Requested X/Y ranges are subject to configured and available-memory preflight; large requests can be rejected before starting. Very large scans may require substantial time and memory; `Cancel` remains available between successive numerical steps.
 
 The scan produces 58 fields, including:
 

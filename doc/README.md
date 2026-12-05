@@ -1,10 +1,12 @@
-# Documentation index — published baseline and planned 1.2.0
+# Documentation index — published baseline and local 1.2.1 candidate
+
+**Unpublished local 1.2.1 candidate:** runtime now 1.2.1 after authorized mechanical alignment; distribution qualification remains pending. Included indexes: [Companion EN](scientific_companion/SCIENTIFIC_COMPANION.en.md), [Companion IT](scientific_companion/SCIENTIFIC_COMPANION.it.md), [octets](scientific_companion/modular_octets/MODULAR_OCTETS.en.md), [results](scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [conjectures](scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [negative results](scientific_companion/NEGATIVE_RESULTS_INDEX.md) and [limitations](scientific_companion/LIMITATIONS.md). Historical sections below retain their original context.
 
 [Italian original](README.it.md)
 
 The documentation is organized by status; historical v1.0.0 records and original Italian documents remain preserved.
 
-The published baseline is `1.1.0`; the local candidate runtime is `1.2.0`, unpublished. The first official release remains `1.0.0`. See [Known Issues](../KNOWN_ISSUES.md) and the [1.1.0 checklist](../RELEASE_CHECKLIST_v1.1.0.md).
+The published baseline is `1.2.0`; the local candidate runtime is `1.2.1`, unpublished. The first official release remains `1.0.0`. See [Known Issues](../KNOWN_ISSUES.md) and the [1.1.0 checklist](../RELEASE_CHECKLIST_v1.1.0.md).
 
 ## Scientific archive
 
