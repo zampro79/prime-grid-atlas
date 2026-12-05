@@ -1,12 +1,12 @@
-# Documentation index — published baseline and local 1.2.1 candidate
+# Documentation index — Prime Grid Atlas 1.2.1
 
-**Unpublished local 1.2.1 candidate:** runtime 1.2.1; version DOI 10.5281/zenodo.24875413 is reserved pending publication and distribution qualification remains pending. Included indexes: [Companion EN](scientific_companion/SCIENTIFIC_COMPANION.en.md), [Companion IT](scientific_companion/SCIENTIFIC_COMPANION.it.md), [octets](scientific_companion/modular_octets/MODULAR_OCTETS.en.md), [results](scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [conjectures](scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [negative results](scientific_companion/NEGATIVE_RESULTS_INDEX.md) and [limitations](scientific_companion/LIMITATIONS.md). Historical sections below retain their original context.
+**Prime Grid Atlas 1.2.1:** runtime 1.2.1; version DOI 10.5281/zenodo.24875413. Included indexes: [Companion EN](scientific_companion/SCIENTIFIC_COMPANION.en.md), [Companion IT](scientific_companion/SCIENTIFIC_COMPANION.it.md), [octets](scientific_companion/modular_octets/MODULAR_OCTETS.en.md), [results](scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [conjectures](scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [negative results](scientific_companion/NEGATIVE_RESULTS_INDEX.md) and [limitations](scientific_companion/LIMITATIONS.md). Historical sections below retain their original context.
 
 [Italian original](README.it.md)
 
 The documentation is organized by status; historical v1.0.0 records and original Italian documents remain preserved.
 
-The published baseline is `1.2.0`; the local candidate runtime is `1.2.1`, unpublished. The first official release remains `1.0.0`. See [Known Issues](../KNOWN_ISSUES.md) and the [1.1.0 checklist](../RELEASE_CHECKLIST_v1.1.0.md).
+The runtime version is `1.2.1`; the prior published release is `1.2.0`. The first official release remains `1.0.0`. See [Known Issues](../KNOWN_ISSUES.md) and the [1.1.0 checklist](../RELEASE_CHECKLIST_v1.1.0.md).
 
 ## Scientific archive
 
@@ -16,7 +16,7 @@ DOI [10.5281/zenodo.24546972](https://doi.org/10.5281/zenodo.24546972) identifie
 the collection across versions. See [the archival record](../ZENODO.md) for
 integrity evidence and the future-version procedure.
 
-The unpublished candidate exposes 15 modes covering prime research, scientific controls and modular diagnostics. The interface provides `Linear` as the scientific reference placement and thirteen exploratory geometric placements.
+Version 1.2.1 exposes 15 modes covering prime research, scientific controls and modular diagnostics. The interface provides `Linear` as the scientific reference placement and thirteen exploratory geometric placements.
 
 ## Current documents
 

@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.2.1 — Maintenance & Scientific Documentation Release (local candidate)
+## 1.2.1 — Maintenance & Scientific Documentation Release
 
-Not published; version DOI 10.5281/zenodo.24875413 is reserved and pending publication; release date is unassigned. The local runtime reports 1.2.1 after the authorized mechanical update; distributive qualification remains pending.
+Version DOI: 10.5281/zenodo.24875413. Runtime version: 1.2.1.
 
 ### Fixed
 
@@ -10,7 +10,7 @@ Not published; version DOI 10.5281/zenodo.24875413 is reserved and pending publi
 
 ### Validation and limitations
 
-- G07E PASS WITH GAPS on `4a989113ff256a71256f00a2d700c80867a831b8`: CPU 301 PASS/4 SKIP, CUDA 304 PASS/1 SKIP, three real hardware tests PASS; real Qt lifecycle and author desktop checklist. Finite, scoped results do not prove universal stability.
+- G07E PASS WITH GAPS on `4a989113ff256a71256f00a2d700c80867a831b8`; the previously qualified 1.2.1 archive at `20ff3bc619a6fc326f7ab6bad8cca0a8fff7234e` recorded CPU 301 PASS/4 SKIP, CUDA 304 PASS/1 SKIP, three real hardware tests PASS, and favorable clean-install and limited CPU/Qt smoke checks. The author confirmed the desktop checklist; its export was not retained for independent verification. HTTP HEAD checks yielded 47 final 200 responses and seven non-conclusive responses. These observations preceded this editorial revision; finite, scoped results do not prove universal stability.
 
 ### Documentation
 

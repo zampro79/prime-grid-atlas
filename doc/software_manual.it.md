@@ -1,6 +1,6 @@
 # Prime Grid Atlas — Manuale software e contesto storico
 
-**Stato:** candidato documentale locale 1.2.1 non pubblicato; il checkpoint qualificato riporta 1.2.0; il runtime locale allineato meccanicamente riporta 1.2.1. Il testo storico 1.0.0 seguente è conservato come origine; per le capacità successive vedere il [manuale inglese](software_manual.md) e la [geometria triangolare](triangular_geometry.md). LIF-01 è chiuso nel solo checkpoint qualificato, mentre R08-08 rimane HIGH / OPEN con causa sconosciuta.
+**Stato:** manuale software per la versione 1.2.1; il precedente checkpoint qualificato riporta 1.2.0 e il runtime riporta 1.2.1. Il testo storico 1.0.0 seguente è conservato come origine; per le capacità successive vedere il [manuale inglese](software_manual.md) e la [geometria triangolare](triangular_geometry.md). LIF-01 è chiuso nel solo checkpoint qualificato, mentre R08-08 rimane HIGH / OPEN con causa sconosciuta.
 
 ## 1. Scopo
 

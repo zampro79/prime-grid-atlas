@@ -1,6 +1,6 @@
 # Prime Grid Atlas
 
-**Prime Grid Atlas 1.2.1 — Maintenance & Scientific Documentation Release** is an unpublished candidate. The runtime reports 1.2.1; the version DOI [10.5281/zenodo.24875413](https://doi.org/10.5281/zenodo.24875413) has been reserved by the author and is **pending publication**. Published 1.2.0 remains the current official release. See the [release notes](RELEASE_NOTES_v1.2.1.md) and [licence scope](LICENSE_SCOPE_v1.2.1.md).
+**Prime Grid Atlas 1.2.1 — Maintenance & Scientific Documentation Release** provides runtime version 1.2.1. **Version DOI:** [10.5281/zenodo.24875413](https://doi.org/10.5281/zenodo.24875413). See the [release notes](RELEASE_NOTES_v1.2.1.md) and [licence scope](LICENSE_SCOPE_v1.2.1.md).
 
 Included reading routes: [Research I](docs/reproducibility/research_i/README.md), [Research II](research_ii/PRIME_GRID_ATLAS_RESEARCH_II.md), [Research III cards](doc/scientific_companion/research_iii/RESEARCH_III.en.md) and [ICR mathematical foundations](doc/mathematical_foundations/README.md). The Research III full package and PDFs are not included.
 
@@ -14,10 +14,11 @@ Original author: **zampro79**.
 
 ## Official release and DOI
 
-**Version 1.2.0 — published 3 December 2026.** The 1.2.1 DOI is reserved, not yet published or necessarily resolvable.
+**Version 1.2.1** — Maintenance & Scientific Documentation Release. Version 1.2.0 was published on 3 December 2026.
 
-[Official GitHub release](https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.2.0) ·
-[Version DOI](https://doi.org/10.5281/zenodo.24764621) ·
+[GitHub release 1.2.1](https://github.com/zampro79/prime-grid-atlas/releases/tag/v1.2.1) ·
+[Version 1.2.1 DOI](https://doi.org/10.5281/zenodo.24875413) ·
+[Historical 1.2.0 DOI](https://doi.org/10.5281/zenodo.24764621) ·
 [Concept DOI](https://doi.org/10.5281/zenodo.24546972) ·
 [MIT software licence](LICENSE) · [Python requirements](requirements.txt)
 
@@ -71,7 +72,7 @@ cells and 168 cumulative prime occurrences: these counts are different quantitie
 
 ## What's new in v1.2.1
 
-The maintenance candidate addresses the experimentally identified scan lifecycle defect: LIF-01 is **CLOSED — FIX VERIFIED ON QUALIFIED CHECKPOINT**, with the accepted limits in [Known Issues](KNOWN_ISSUES.md). The historical R08-08 crash remains **HIGH / OPEN**, with its root cause not established; no causal equivalence or universal crash-free behaviour is claimed.
+The maintenance release addresses the experimentally identified scan lifecycle defect: LIF-01 is **CLOSED — FIX VERIFIED ON QUALIFIED CHECKPOINT**, with the accepted limits in [Known Issues](KNOWN_ISSUES.md). The historical R08-08 crash remains **HIGH / OPEN**, with its root cause not established; no causal equivalence or universal crash-free behaviour is claimed.
 
 The scientific documentation now includes the [Scientific Companion EN](doc/scientific_companion/SCIENTIFIC_COMPANION.en.md) and [IT](doc/scientific_companion/SCIENTIFIC_COMPANION.it.md), [modular octets EN](doc/scientific_companion/modular_octets/MODULAR_OCTETS.en.md) and [IT](doc/scientific_companion/modular_octets/MODULAR_OCTETS.it.md), and their [English PDF](doc/scientific_companion/modular_octets/MODULAR_OCTETS.en.pdf) and [Italian PDF](doc/scientific_companion/modular_octets/MODULAR_OCTETS.it.pdf). The octets describe a **known structure with a distinct representation**; theoretical originality or mathematical priority is not claimed.
 
@@ -326,7 +327,7 @@ Choose different directory names if those already exist.
 
 ## Validation and reproducibility
 
-On the 1.2.1 qualified checkpoint, G07E was accepted **PASS WITH GAPS**: CPU **301 PASS / 4 SKIP** and CUDA **304 PASS / 1 SKIP**, including three real CUDA hardware tests. The intermediate 1.2.1 archive separately achieved CPU **301 PASS / 4 SKIP**; CUDA and desktop qualification of the final archive remain pending. The accepted observation and residual risk limits are recorded in [Known Issues](KNOWN_ISSUES.md).
+On the G07E-qualified checkpoint `4a989113ff256a71256f00a2d700c80867a831b8` (runtime 1.2.0), G07E was accepted **PASS WITH GAPS**: CPU **301 PASS / 4 SKIP** and CUDA **304 PASS / 1 SKIP**, including three real CUDA hardware tests. The previously qualified 1.2.1 archive and checkpoint `20ff3bc619a6fc326f7ab6bad8cca0a8fff7234e` achieved CPU **301 PASS / 4 SKIP**, CUDA **304 PASS / 1 SKIP**, and three real CUDA hardware tests passed. A clean installation and limited CPU/Qt smoke test were favorable. The author confirmed the desktop checklist; its exported file was not retained for independent verification. HTTP HEAD checks returned 47 final 200 responses and seven non-conclusive responses among 54 URLs. These results precede this editorial revision; software identity is assessed separately. The accepted observation and residual risk limits are recorded in [Known Issues](KNOWN_ISSUES.md).
 
 The earlier 1.2.0 release-preparation suites comprised **283 cases each**:
 **CPU 279 PASS / 4 SKIP / 0 FAIL**, **CUDA 282 PASS / 1 SKIP / 0 FAIL**.
@@ -446,7 +447,7 @@ The ZIP has 3,384,076 bytes and 255 files, SHA-256:
 
 Post-release editorial changes on main must not be mistaken for changes to that
 tag, its qualified ZIP or the scientific computation checkpoint. The current
-[CITATION.cff](CITATION.cff) describes the unpublished 1.2.1 candidate;
+[CITATION.cff](CITATION.cff) describes version 1.2.1;
 [1.2.0 release-preparation documents](DISTRIBUTION_v1.2.0.md) and some manuals
 retain their historical context.
 

@@ -1,6 +1,6 @@
-# Licence scope — unpublished local 1.2.1 candidate
+# Licence scope — Prime Grid Atlas 1.2.1
 
-This scope describes the integrated local candidate, not an already published release. The historical [1.2.0 scope](LICENSE_SCOPE_v1.2.0.md) remains unchanged. The software itself and original eligible software tools are MIT: see [LICENSE](LICENSE) and [MIT text](LICENSES/MIT.txt). The citation metadata's MIT field identifies the software and does not apply MIT to every scientific or third-party component.
+This scope describes the Prime Grid Atlas 1.2.1 distribution. The historical [1.2.0 scope](LICENSE_SCOPE_v1.2.0.md) remains unchanged. The software itself and original eligible software tools are MIT: see [LICENSE](LICENSE) and [MIT text](LICENSES/MIT.txt). The citation metadata's MIT field identifies the software and does not apply MIT to every scientific or third-party component.
 
 The newly authorized original scientific exposition and original octet figures are CC BY 4.0, within the rights held by zampro79; see [CC BY 4.0 text](LICENSES/CC-BY-4.0.txt), [per-file matrix](LICENSES/FILE_LICENSES.csv) and [attributions and font notices](LICENSES/ATTRIBUTIONS.md). MIT terms remain attached to the historical PGA `hits.csv` and authorized original verifiers. Research III `observed_fields.npz` retains its documented RIII-E04 CC BY 4.0 classification; this does not extend to the excluded Research III package or PDFs. ICR text and historical PGA quotations retain their documented distinct terms.
 

@@ -1,11 +1,11 @@
-# Indice della documentazione — candidato locale 1.2.1
+# Indice della documentazione — Prime Grid Atlas 1.2.1
 
-**Candidato locale 1.2.1, non pubblicato:** runtime 1.2.1; DOI di versione 10.5281/zenodo.24875413 riservato e in attesa di pubblicazione; qualificazione distributiva pendente. Indici inclusi: [Companion IT](scientific_companion/SCIENTIFIC_COMPANION.it.md), [Companion EN](scientific_companion/SCIENTIFIC_COMPANION.en.md), [ottetti](scientific_companion/modular_octets/MODULAR_OCTETS.it.md), [risultati](scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [congetture](scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [risultati negativi](scientific_companion/NEGATIVE_RESULTS_INDEX.md) e [limitazioni](scientific_companion/LIMITATIONS.md). Le sezioni storiche sotto conservano la loro epoca.
+**Prime Grid Atlas 1.2.1:** runtime 1.2.1; DOI di versione 10.5281/zenodo.24875413. Indici inclusi: [Companion IT](scientific_companion/SCIENTIFIC_COMPANION.it.md), [Companion EN](scientific_companion/SCIENTIFIC_COMPANION.en.md), [ottetti](scientific_companion/modular_octets/MODULAR_OCTETS.it.md), [risultati](scientific_companion/SCIENTIFIC_RESULTS_REGISTER.md), [congetture](scientific_companion/CONJECTURE_UPDATE_REGISTER.md), [risultati negativi](scientific_companion/NEGATIVE_RESULTS_INDEX.md) e [limitazioni](scientific_companion/LIMITATIONS.md). Le sezioni storiche sotto conservano la loro epoca.
 
 La documentazione della v1.0.0 è organizzata per stato, non eliminata durante la
 bonifica del codice.
 
-La prima versione ufficiale era `1.0.0`; la baseline pubblicata attuale è `1.2.0`. La copia locale riporta runtime `1.2.1` ed è un candidato non pubblicato.
+La prima versione ufficiale era `1.0.0`; la release precedente è `1.2.0` e il runtime corrente è `1.2.1`.
 
 ## Archivio scientifico
 

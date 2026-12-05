@@ -1,8 +1,8 @@
 # Known Issues — 1.1.0 baseline and planned 1.2.0 candidate
 
-This document is the author-approved risk reference for the local 1.2.1 release candidate; historical sections retain their original scope.
+This document is the author-approved risk reference for version 1.2.1; historical sections retain their original scope.
 
-## Candidate risk register — SCI-DOC-06
+## Risk register — SCI-DOC-06
 
 | ID | Status and scope | Evidence / remaining limitation |
 |---|---|---|

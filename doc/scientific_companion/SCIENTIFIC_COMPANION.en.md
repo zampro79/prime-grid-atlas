@@ -1,15 +1,15 @@
 # Scientific companion index — English
 
-**Unpublished local 1.2.1 candidate:** the authorized scientific selection is included in this copy; sources and [limitations](LIMITATIONS.md) remain distinct from a future release.
+**Prime Grid Atlas 1.2.1:** the authorized scientific selection is included; its sources and [limitations](LIMITATIONS.md) remain explicit.
 
-| No. | Item and version | Status, source and access | Candidate location / possible follow-up |
+| No. | Item and version | Status, source and access | Location / possible follow-up |
 |---|---|---|---|
 | 1 | Research I, historical, in PGA 1.2.0 | Published; [findings](https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/RESEARCH_FINDINGS.md), [reproducibility](https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/docs/reproducibility/research_i/README.md), published sources. | Retain in public software release. |
 | 2 | Research II, historical, in PGA 1.2.0 | Published; [text](https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/research_ii/PRIME_GRID_ATLAS_RESEARCH_II.md), published source. | Retain in public software release. |
 | 3 | Research III v1.0.0 | Unpublished; [local candidate](research_iii/RESEARCH_III.en.md). | Independent scientific publication with its own DOI, subject to decision. |
 | 4 | ICR foundations, PGA 1.2.0 | Published; [corpus](https://github.com/zampro79/prime-grid-atlas/blob/v1.2.0/doc/mathematical_foundations/README.md), published source. | Retain in public software release. |
 | 5 | Modular octets, OCTET-04R | Local note, known structure with distinct representation; [IT](modular_octets/MODULAR_OCTETS.it.md), [EN](modular_octets/MODULAR_OCTETS.en.md). | Included note; no automatic DOI. Original exposition and figures CC BY 4.0, original code MIT; [per-file terms](../../LICENSES/FILE_LICENSES.csv) and third-party notices retained. |
-| 6 | Conjectures C01–C07 and C04-Q | Historical statements published; local update documented: [register](CONJECTURE_UPDATE_REGISTER.md). | Complementary register included in the candidate. |
+| 6 | Conjectures C01–C07 and C04-Q | Historical statements published; local update documented: [register](CONJECTURE_UPDATE_REGISTER.md). | Complementary register included in the distribution. |
 | 7 | Proved results | Published ICR and local reports; [index](SCIENTIFIC_RESULTS_REGISTER.md). | Original sources, linked from companion. |
 | 8 | Conditional results | ICR and Leung, distinct attribution and assumptions; [register](CONJECTURE_UPDATE_REGISTER.md). | Bibliography and original source, linked from companion. |
 | 9 | Negative results | Published ICR and local octets; [index](NEGATIVE_RESULTS_INDEX.md). | Original sources and complementary index. |

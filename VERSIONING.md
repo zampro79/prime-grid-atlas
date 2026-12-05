@@ -1,12 +1,12 @@
 # Versioning policy
 
-**Current release decision:** published software baseline 1.2.0 (DOI 10.5281/zenodo.24764621); target is the unpublished **1.2.1 — Maintenance & Scientific Documentation Release**. This integrated local copy reports runtime `1.2.1` after the authorized mechanical runtime alignment. The test assertion was aligned under REL-121-01.1; distributive qualification remains pending. Version DOI 10.5281/zenodo.24875413 is reserved pending publication; no release date is assigned.
+**Version identity:** **1.2.1 — Maintenance & Scientific Documentation Release**, runtime `1.2.1`, version DOI 10.5281/zenodo.24875413. Published software 1.2.0 retains DOI 10.5281/zenodo.24764621. Results of the previous qualification refer to the prior qualified checkpoint and archive; this editorial revision does not constitute a new full qualification.
 
 ## Policy and current state
 
 Prime Grid Atlas uses **Semantic Versioning (MAJOR.MINOR.PATCH)** to communicate compatibility, including scientific compatibility. Assess every change; never update version strings without explicit owner confirmation. Documentation-only maintenance normally requires no application version change.
 
-The runtime label of this qualified-derived local copy is **`1.2.1`**, not yet published. The canonical first official release remains **`1.0.0`**. The current label is stored in `qt_app.APP_VERSION` and repeated independently in documentation, citation metadata and a regression assertion. Normal numeric components do not contain leading zeroes, in accordance with [Semantic Versioning 2.0.0, rule 2](https://semver.org/#spec-item-2). Do not relabel historical exports.
+The runtime label is **`1.2.1`**. The canonical first official release remains **`1.0.0`**. The current label is stored in `qt_app.APP_VERSION` and repeated independently in documentation, citation metadata and a regression assertion. Normal numeric components do not contain leading zeroes, in accordance with [Semantic Versioning 2.0.0, rule 2](https://semver.org/#spec-item-2). Do not relabel historical exports.
 
 `v1.0.0` is the preserved tag/display shorthand for the first release. Version labels alone do not create Git tags or publish releases. `CONFIG_SCHEMA_VERSION = 1` and `cff-version: 1.2.0` are different schema identifiers, not application releases. Dependency versions and recorded experiment environments are also separate.
 

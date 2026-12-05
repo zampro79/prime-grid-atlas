@@ -2,7 +2,7 @@
 
 **Arithmetic and geometric characterization of a periodic eight-cell motif**
 
-Author: zampro79 · OCTET-04E editorial text of 4 December 2026, included in the unpublished local software 1.2.1 candidate.
+Author: zampro79 · OCTET-04E editorial text of 4 December 2026, included in the Prime Grid Atlas 1.2.1 documentation.
 
 AI assistance: AI systems assisted the analysis and documentation recorded in previous reports and the present editorial revision, layout and document checks. Attributions and results retain their source provenance; the author authorized local integration of the selection; no new mathematical review is asserted. No external mathematical peer review is claimed.
 

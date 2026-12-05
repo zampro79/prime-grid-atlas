@@ -2,7 +2,7 @@
 
 **Caratterizzazione aritmetica e geometrica di un motivo periodico a otto celle**
 
-Autore: zampro79 · Testo editoriale OCTET-04E del 4 dicembre 2026, incluso nel candidato locale software 1.2.1 non pubblicato.
+Autore: zampro79 · Testo editoriale OCTET-04E del 4 dicembre 2026, incluso nella documentazione di Prime Grid Atlas 1.2.1.
 
 Assistenza AI: sistemi di intelligenza artificiale hanno assistito le attività di analisi e documentazione registrate nei rapporti precedenti e la presente revisione editoriale, impaginazione e controllo documentale. Le attribuzioni e i risultati conservano la provenienza delle fonti; l’autore ha autorizzato l’integrazione locale della selezione; non si attesta una nuova revisione matematica. Nessuna peer review matematica esterna è dichiarata.
 

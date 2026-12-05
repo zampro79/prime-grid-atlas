@@ -1,12 +1,12 @@
 # Prime Grid Atlas — project context
 
-## Current decision — local 1.2.1 candidate
+## Version 1.2.1 context
 
-G07E PASS WITH GAPS was accepted on checkpoint `4a989113ff256a71256f00a2d700c80867a831b8`. LIF-01 is CLOSED only for that qualified correction, with accepted limitations; R08-08 remains HIGH / OPEN, ROOT CAUSE NOT ESTABLISHED. The published software baseline is 1.2.0 (DOI 10.5281/zenodo.24764621); this 1.2.1 integration is local and unpublished, its version DOI 10.5281/zenodo.24875413 is reserved pending publication, and runtime reports 1.2.1 after authorized mechanical alignment. SCI-DOC-05 selected 59 files; SCI-DOC-06 integrates them locally and its READY WITH LIMITATIONS result was accepted. SCI-DOC-01, SCI-DOC-02 and SCI-DOC-03 were PASS WITH LIMITATIONS; OCTET-04R and OCTET-04E were PASS WITH LIMITATIONS; SCI-DOC-04 prepared a candidate and SCI-DOC-05 is READY WITH LIMITATIONS. SCI-DOC-06 is an accepted local integration, not distribution qualification or publication. Research III remains suspended and independently unpublished; the full package and PDFs remain excluded. Feature freeze remains. The historical sections below retain their original decision context and are not current publication status.
+G07E PASS WITH GAPS was accepted on checkpoint `4a989113ff256a71256f00a2d700c80867a831b8`. LIF-01 is CLOSED only for that qualified correction, with accepted limitations; R08-08 remains HIGH / OPEN, ROOT CAUSE NOT ESTABLISHED. Software 1.2.0 retains DOI 10.5281/zenodo.24764621; version 1.2.1 uses DOI 10.5281/zenodo.24875413 and runtime 1.2.1. SCI-DOC-05 selected 59 files; SCI-DOC-06 integrates them locally and its READY WITH LIMITATIONS result was accepted. SCI-DOC-01, SCI-DOC-02 and SCI-DOC-03 were PASS WITH LIMITATIONS; OCTET-04R and OCTET-04E were PASS WITH LIMITATIONS; SCI-DOC-04 prepared a candidate and SCI-DOC-05 is READY WITH LIMITATIONS. SCI-DOC-06 is an accepted local integration, not distribution qualification or publication. Research III remains suspended and independently unpublished; the full package and PDFs remain excluded. Feature freeze remains. The historical sections below retain their original decision context and are not current publication status.
 
 ## Purpose and scope
 
-Prime Grid Atlas is a desktop environment for experimental mathematics: it places consecutive integers in finite volumes, selects arithmetic subsets, visualizes slices and accumulated occupancy, and compares descriptive metrics against explicit controls. The current local runtime is `1.2.1`; this candidate is not yet published. The first official release was `1.0.0` and `1.2.0` is published. See [VERSIONING.md](VERSIONING.md) for the project's version convention.
+Prime Grid Atlas is a desktop environment for experimental mathematics: it places consecutive integers in finite volumes, selects arithmetic subsets, visualizes slices and accumulated occupancy, and compares descriptive metrics against explicit controls. The runtime is `1.2.1`. The first official release was `1.0.0` and `1.2.0` is published. See [VERSIONING.md](VERSIONING.md) for the project's version convention.
 
 The central research question is:
 

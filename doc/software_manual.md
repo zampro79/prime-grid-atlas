@@ -1,9 +1,8 @@
 # Prime Grid Atlas — Software manual
 
-**Status:** unpublished local 1.2.1 documentation candidate; the qualified checkpoint reports 1.2.0; this mechanically aligned local runtime reports 1.2.1. LIF-01 is closed only for the qualified checkpoint; R08-08 remains HIGH / OPEN with unknown cause. Historical sections retain their original evidence context.
+**Status:** software manual for version 1.2.1. The earlier qualified checkpoint reports 1.2.0; the runtime reports 1.2.1. LIF-01 is closed only for the qualified checkpoint; R08-08 remains HIGH / OPEN with unknown cause. Historical sections retain their original evidence context.
 
-Published baseline: **1.2.0**. Authorized local candidate runtime: **1.2.1 PATCH**,
-not a published release. This manual documents the qualified functional scope. Read the [triangular guide](triangular_geometry.md) for its complete
+Software version: **1.2.1 PATCH**; previous published release: **1.2.0**. This manual documents the qualified functional scope. Read the [triangular guide](triangular_geometry.md) for its complete
 mathematics, fifteen modes, compact metrics, GUI procedure, bundle formats,
 examples and capability matrix. The historical Italian original remains unchanged.
 
@@ -13,7 +12,7 @@ This English translation includes owner-approved clarifications following the sc
 
 ## 1. Purpose
 
-Prime Grid Atlas is an interactive environment for exploring modular embeddings, primality masks and coprime structures. Published `1.2.0` remains the baseline; the local candidate reports `1.2.1`. `1.0.0` remains the first official release. It uses:
+Prime Grid Atlas is an interactive environment for exploring modular embeddings, primality masks and coprime structures. The runtime version is `1.2.1`; `1.2.0` is the preceding published release. `1.0.0` remains the first official release. It uses:
 
 - PySide6 for the tabbed interface;
 - NumPy as the required numerical backend;
