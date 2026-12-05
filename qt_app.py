@@ -1114,6 +1114,41 @@ class ConfigurationTab(QWidget):
                 QMessageBox.critical(self, "Configuration error", str(exc))
 
 
+class _ScanGeneration:
+    def __init__(self, worker, thread):
+        self.worker = worker
+        self.thread = thread
+        self.cancel_requested = False
+
+
+class _ScanRelay(QObject):
+    """GUI-affine receiver binding every queued callback to its generation."""
+
+    def __init__(self, tab, generation):
+        super().__init__(tab)
+        self.generation = generation
+
+    @Slot(int, int)
+    def progress(self, done, total):
+        self.parent().scan_progress(self.generation, done, total)
+
+    @Slot(str)
+    def backend_status(self, status):
+        self.parent().scan_backend_status(self.generation, status)
+
+    @Slot(list)
+    def finished(self, rows):
+        self.parent().scan_finished(self.generation, rows)
+
+    @Slot(str)
+    def failed(self, error):
+        self.parent().scan_failed(self.generation, error)
+
+    @Slot()
+    def thread_finished(self):
+        self.parent().thread_finished(self.generation)
+
+
 class ModuleScanTab(QWidget):
     def __init__(self, window):
         super().__init__(window)
@@ -1122,6 +1157,12 @@ class ModuleScanTab(QWidget):
         self.scan_metadata = None
         self.thread = None
         self.worker = None
+        self._scan_generation = None
+        self._scan_relay = None
+        self._scan_cleanup_in_progress = False
+        self._scan_thread_finished_pending = False
+        self._scan_terminal_received = False
+        self._scan_error_dialog_active = False
         layout = QVBoxLayout(self)
         inputs = QHBoxLayout()
         self.x1 = self.spin(window.x_spin.value(), 1, 9999)
@@ -1197,6 +1238,12 @@ class ModuleScanTab(QWidget):
         return widget
 
     def start_scan(self):
+        # A completed result is not the same as a completed thread cleanup.
+        if (self.worker is not None or self.thread is not None
+                or self._scan_generation is not None or self._scan_relay is not None
+                or self._scan_cleanup_in_progress or self._scan_thread_finished_pending
+                or self._scan_error_dialog_active):
+            return
         if self.window.mode.currentText() in PALINDROMIC_MODES:
             QMessageBox.information(self, "Unsupported", "Prime-specific scans and rankings are not defined for palindromic modes.")
             return
@@ -1250,6 +1297,8 @@ class ModuleScanTab(QWidget):
         )
         self._experiment_completed_at = None
         self._experiment_status = "running"
+        self._scan_terminal_received = False
+        self._scan_thread_finished_pending = False
         self.thread = QThread(self)
         self.worker = ScanWorker(
             self.x1.value(),
@@ -1263,17 +1312,17 @@ class ModuleScanTab(QWidget):
             self.backend.currentText(),
         )
         self.worker.moveToThread(self.thread)
+        self._scan_generation = _ScanGeneration(self.worker, self.thread)
+        self._scan_relay = _ScanRelay(self, self._scan_generation)
         self.thread.started.connect(self.worker.run)
-        self.worker.progress.connect(
-            self.scan_progress, Qt.ConnectionType.QueuedConnection
-        )
-        self.worker.backend_status.connect(self.scan_backend_status)
-        self.worker.finished.connect(self.scan_finished)
-        self.worker.failed.connect(self.scan_failed)
+        self.worker.progress.connect(self._scan_relay.progress, Qt.ConnectionType.QueuedConnection)
+        self.worker.backend_status.connect(self._scan_relay.backend_status, Qt.ConnectionType.QueuedConnection)
+        self.worker.finished.connect(self._scan_relay.finished, Qt.ConnectionType.QueuedConnection)
+        self.worker.failed.connect(self._scan_relay.failed, Qt.ConnectionType.QueuedConnection)
         self.worker.finished.connect(self.thread.quit)
         self.worker.failed.connect(self.thread.quit)
         self.thread.finished.connect(self.worker.deleteLater)
-        self.thread.finished.connect(self.thread_finished)
+        self.thread.finished.connect(self._scan_relay.thread_finished, Qt.ConnectionType.QueuedConnection)
         self.thread.start()
 
     @Slot()
@@ -1290,39 +1339,82 @@ class ModuleScanTab(QWidget):
             f"{self.trials.value() + 2} metric passes = {passes:,}{note}"
         )
 
-    @Slot(int, int)
-    def scan_progress(self, done, total):
+    def _scan_matches(self, generation):
+        return (generation is not None and generation is self._scan_generation
+                and generation.worker is self.worker and generation.thread is self.thread
+                and self.worker is not None and self.thread is not None)
+
+    def scan_progress(self, generation, done, total):
+        if (not self._scan_matches(generation)
+                or self._scan_terminal_received):
+            return
         if self.progress.maximum() != total:
             self.progress.setMaximum(total)
         self.progress.setValue(done)
 
-    @Slot(str)
-    def scan_backend_status(self, status):
+    def scan_backend_status(self, generation, status):
+        if (not self._scan_matches(generation)
+                or self._scan_terminal_received):
+            return
         self.backend_status.setText(status)
         if hasattr(self, "scan_metadata"):
             self.scan_metadata["_scan"]["backend_runtime_policy"] = status
 
-    def thread_finished(self):
+    def thread_finished(self, generation):
+        # A queued or duplicate callback must never operate on a newer thread.
+        if (not self._scan_matches(generation)
+                or self._scan_cleanup_in_progress):
+            return
+        self._scan_thread_finished_pending = True
+        self._finish_scan_cleanup()
+
+    def _finish_scan_cleanup(self):
+        # A terminal worker callback can still be queued when the thread ends.
+        if (not self._scan_matches(self._scan_generation) or not self._scan_thread_finished_pending
+                or not self._scan_terminal_received or self._scan_cleanup_in_progress):
+            return
         # finished is emitted before deferred worker destruction completes.
         # Keep Python-owned worker wrappers alive until the native thread has
         # finished cleanup; otherwise Python and Qt can delete them concurrently.
-        if self.thread is not None:
-            self.thread.wait()
+        self._scan_cleanup_in_progress = True
+        cleanup_complete = False
+        try:
+            if not self.thread.wait():
+                return
             self.thread.deleteLater()
-        self.worker = None
-        self.thread = None
-        self.window.config_tab.setEnabled(True)
-        self.window.tabs.widget(0).setEnabled(True)
-        self.window.backend_changed()
+            self.worker = None
+            self.thread = None
+            self._scan_generation = None
+            relay, self._scan_relay = self._scan_relay, None
+            if relay is not None:
+                relay.deleteLater()
+            self.window.config_tab.setEnabled(True)
+            self.window.tabs.widget(0).setEnabled(True)
+            self.window.backend_changed()
+            self._scan_thread_finished_pending = False
+            cleanup_complete = True
+        finally:
+            if cleanup_complete:
+                self._scan_cleanup_in_progress = False
+        if not self._scan_error_dialog_active:
+            self.run_button.setEnabled(True)
 
     def cancel_scan(self):
-        if self.worker:
-            self.worker.cancel()
+        self._cancel_scan_generation(self._scan_generation)
 
-    @Slot(list)
-    def scan_finished(self, rows):
+    def _cancel_scan_generation(self, generation):
+        if (self._scan_matches(generation) and not self._scan_terminal_received
+                and not self._scan_cleanup_in_progress):
+            generation.cancel_requested = True
+            generation.worker.cancel()
+
+    def scan_finished(self, generation, rows):
+        if (not self._scan_matches(generation)
+                or self._scan_terminal_received or self._scan_cleanup_in_progress):
+            return
+        self._scan_terminal_received = True
         self._experiment_status = (
-            "cancelled" if self.worker and self.worker.cancelled else "completed"
+            "cancelled" if generation.cancel_requested else "completed"
         )
         self._experiment_completed_at = utc_now()
         self.scan_metadata["_scan"]["status"] = self._experiment_status
@@ -1344,17 +1436,29 @@ class ModuleScanTab(QWidget):
         finally:
             self.table.setUpdatesEnabled(True)
             self.table.viewport().update()
-        self.run_button.setEnabled(True)
         self.cancel_button.setEnabled(False)
+        self._finish_scan_cleanup()
 
-    @Slot(str)
-    def scan_failed(self, error):
+    def scan_failed(self, generation, error):
+        if (not self._scan_matches(generation)
+                or self._scan_terminal_received or self._scan_cleanup_in_progress):
+            return
+        self._scan_terminal_received = True
         self._experiment_status = "failed"
         self._experiment_completed_at = utc_now()
         self.scan_metadata["_scan"]["status"] = "failed"
-        self.run_button.setEnabled(True)
         self.cancel_button.setEnabled(False)
-        QMessageBox.critical(self, "Scan error", error)
+        # The modal dialog can dispatch thread_finished reentrantly.
+        self._scan_error_dialog_active = True
+        try:
+            self._finish_scan_cleanup()
+            QMessageBox.critical(self, "Scan error", error)
+        finally:
+            self._scan_error_dialog_active = False
+        if (self.worker is None and self.thread is None
+                and not self._scan_cleanup_in_progress
+                and not self._scan_thread_finished_pending):
+            self.run_button.setEnabled(True)
 
     def export_csv(self):
         if not self.rows:
@@ -1615,13 +1719,31 @@ class ModuleScanTab(QWidget):
             f"Saved {len(manifest)} metric screenshots in:\n{output}",
         )
 
+    def _scan_can_close(self):
+        if self.thread is None and self.worker is None:
+            return (not self._scan_cleanup_in_progress and not self._scan_thread_finished_pending
+                    and not self._scan_error_dialog_active and self._scan_generation is None
+                    and self._scan_relay is None)
+        if (not self._scan_matches(self._scan_generation) or self._scan_cleanup_in_progress
+                or self._scan_thread_finished_pending or self._scan_terminal_received
+                or self._scan_error_dialog_active):
+            return False
+        try:
+            if self.thread.isRunning():
+                self._scan_generation.cancel_requested = True
+                self.worker.cancel()
+                self.thread.quit()
+                if not self.thread.wait(5000):
+                    return False
+        except RuntimeError:
+            return False
+        # A stopped thread can still have a queued thread_finished callback.
+        return False
+
     def closeEvent(self, event):
-        if self.thread and self.thread.isRunning():
-            self.worker.cancel()
-            self.thread.quit()
-            if not self.thread.wait(5000):
-                event.ignore()
-                return
+        if not self._scan_can_close():
+            event.ignore()
+            return
         super().closeEvent(event)
 
 
@@ -2041,7 +2163,7 @@ class MainWindow(QMainWindow):
             else configure_backend(self.backend.currentText())
         )
         if triangular and self.scan_tab is not None and self.scan_tab.thread and self.scan_tab.thread.isRunning():
-            self.scan_tab.worker.cancel()
+            self.scan_tab.cancel_scan()
         if self.mode.currentText() in PALINDROMIC_MODES:
             self.backend_changed()
         self.update_capacity_label()
@@ -3235,21 +3357,14 @@ class MainWindow(QMainWindow):
             # The bounded generator owns no worker/thread. Resume it to close
             # its file handle and publish cancellation before destroying Qt objects.
             self.advance_triangular_export()
-        if (
-            self.scan_tab is not None
-            and self.scan_tab.thread
-            and self.scan_tab.thread.isRunning()
-        ):
-            self.scan_tab.worker.cancel()
-            self.scan_tab.thread.quit()
-            if not self.scan_tab.thread.wait(5000):
-                event.ignore()
-                QMessageBox.information(
-                    self,
-                    "Scan still stopping",
-                    "The current numerical step is still running. Wait for the scan to stop, then close again.",
-                )
-                return
+        if self.scan_tab is not None and not self.scan_tab._scan_can_close():
+            event.ignore()
+            QMessageBox.information(
+                self,
+                "Scan still stopping",
+                "The scan is still stopping or cleaning up. Wait, then close again.",
+            )
+            return
         super().closeEvent(event)
 
 
