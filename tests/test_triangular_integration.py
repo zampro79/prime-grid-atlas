@@ -143,14 +143,26 @@ class TriangularGuiIntegrationTests(unittest.TestCase):
         worker = mock.Mock()
         thread = mock.Mock()
         thread.isRunning.return_value = True
-        w.scan_tab = mock.Mock(worker=worker, thread=thread)
-        w.geometry.setCurrentText("Rectangular")
-        w.geometry.setCurrentText("Triangular")
-        worker.cancel.assert_called_once_with()
-        w.geometry.setCurrentText("Rectangular")
-        w.timer.stop()
-        self.assertEqual(w.placement.count(), len(PLACEMENTS))
-        self.assertEqual(w.plane.count(), 3)
+        scan = qt_app.ModuleScanTab(w)
+        generation = qt_app._ScanGeneration(worker, thread)
+        scan.worker, scan.thread, scan._scan_generation = worker, thread, generation
+        w.scan_tab = scan
+        try:
+            with mock.patch.object(scan, "cancel_scan", wraps=scan.cancel_scan) as cancel_scan:
+                w.geometry.setCurrentText("Rectangular")
+                w.geometry.setCurrentText("Triangular")
+                cancel_scan.assert_called_once_with()
+            worker.cancel.assert_called_once_with()
+            self.assertTrue(generation.cancel_requested)
+            self.assertIs(scan.worker, worker)
+            self.assertIs(scan.thread, thread)
+            w.geometry.setCurrentText("Rectangular")
+            w.timer.stop()
+            self.assertEqual(w.placement.count(), len(PLACEMENTS))
+            self.assertEqual(w.plane.count(), 3)
+        finally:
+            scan.worker = scan.thread = scan._scan_generation = None
+            w.scan_tab = None
 
     def test_triangular_render_layer_accumulation_xz_mask_and_backend(self):
         w = self.window
